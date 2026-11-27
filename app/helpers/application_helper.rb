@@ -1,0 +1,32 @@
+module ApplicationHelper
+  # Site-wide navigation shown in the header. Anchors point at sections on the
+  # home page so they work from any page.
+  SITE_NAV = [
+    { label: "How it works", anchor: "how-it-works" },
+    { label: "Examples", anchor: "examples" },
+    { label: "FAQ", anchor: "faq" }
+  ].freeze
+
+  # People credited in the header. Add a `url:` to turn a handle into a link.
+  CREDITS = [
+    { handle: "cskartikey", url: nil },
+    { handle: "shr", url: nil }
+  ].freeze
+
+  # TODO: point at the real auth flow once it exists.
+  SIGN_IN_URL = "#".freeze
+
+  def site_nav = SITE_NAV
+  def credits = CREDITS
+  def sign_in_url = SIGN_IN_URL
+
+  # Renders "@handle", linked when a URL is configured.
+  def credit_handle(credit)
+    text = "@#{credit[:handle]}"
+    if credit[:url].present?
+      link_to text, credit[:url], class: "credit credit--link", rel: "noopener", target: "_blank"
+    else
+      tag.strong text, class: "credit"
+    end
+  end
+end

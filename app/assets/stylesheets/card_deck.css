@@ -1,0 +1,173 @@
+/* ==========================================================================
+   Card deck (shared/_card_deck + card_deck_controller.js)
+   ========================================================================== */
+
+.deck {
+  --deck-step: 10px; /* Offset between stacked cards. */
+  --deck-depth: calc(var(--deck-step) * 3); /* Room taken by the stack + dots. */
+
+  container-type: inline-size;
+  min-width: 0;
+}
+
+/* Tabs ------------------------------------------------------------------- */
+
+.deck__tabs {
+  display: flex;
+  gap: 6px;
+  margin-right: var(--deck-depth);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.deck__tabs::-webkit-scrollbar { display: none; }
+
+.deck__tab {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
+  border: var(--border);
+  border-bottom: 0;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+
+.deck__tab:hover { background: var(--color-surface-hover); }
+
+.deck__tab[aria-selected="true"] {
+  background: var(--color-ink);
+  color: var(--color-surface);
+  cursor: default;
+}
+
+/* Inside the scrolling tab strip an outer outline would be clipped. */
+.deck__tab:focus-visible { outline-offset: -6px; }
+
+.deck__tab-icon {
+  width: 1.125rem;
+  height: 1.125rem;
+  object-fit: contain;
+}
+
+.deck__tab[aria-selected="true"] .deck__tab-icon { filter: invert(1); }
+
+.deck__tab-glyph {
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* Narrow decks: only the selected tab keeps its label. */
+@container (max-width: 43rem) {
+  .deck__tabs { gap: 4px; }
+
+  .deck__tab {
+    flex: 1 0 auto;
+    justify-content: center;
+    min-width: 40px;
+    min-height: 42px;
+    padding-inline: var(--space-2);
+  }
+
+  .deck__tab[aria-selected="true"] { padding-inline: var(--space-3); }
+
+  .deck__tab:not([aria-selected="true"]) .deck__tab-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* Stage ------------------------------------------------------------------ */
+
+.deck__stage {
+  position: relative;
+  display: grid;
+  isolation: isolate;
+  margin: 0 var(--deck-depth) var(--deck-depth) 0;
+}
+
+.deck__layer {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: var(--border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  pointer-events: none;
+}
+
+.deck__layer--middle { transform: translate(var(--deck-step), var(--deck-step)); }
+.deck__layer--back { transform: translate(calc(var(--deck-step) * 2), calc(var(--deck-step) * 2)); }
+
+.deck__layer--dots {
+  border: 0;
+  background: radial-gradient(var(--color-ink) 1px, transparent 1.25px) 0 0 / 5px 5px;
+  opacity: 0.45;
+  transform: translate(calc(var(--deck-step) * 3), calc(var(--deck-step) * 3));
+}
+
+/* Every panel shares one grid cell so the stage sizes to the tallest
+   visible card and outgoing/incoming cards overlap while animating. */
+.deck__panel {
+  position: relative;
+  z-index: 1;
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: clamp(17.5rem, 30vw, 26rem);
+  padding: clamp(var(--space-5), 3vw, var(--space-6));
+  border: var(--border);
+  border-radius: 0 var(--radius-md) var(--radius-md) var(--radius-md);
+  background: var(--color-surface);
+  transform-origin: 50% 100%;
+  will-change: transform, opacity;
+}
+
+.deck__panel[hidden] { display: none; }
+
+.deck__panel:focus-visible { outline-offset: -8px; }
+
+/* Placeholder content ------------------------------------------------------ */
+
+.deck__placeholder {
+  margin: 0;
+  font-size: var(--text-xl);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.deck__cursor {
+  display: inline-block;
+  width: 0.6em;
+  height: 1.1em;
+  margin-left: 0.15em;
+  vertical-align: text-bottom;
+  background: var(--color-accent);
+  animation: deck-blink 1.1s steps(1) infinite;
+}
+
+@keyframes deck-blink {
+  50% { opacity: 0; }
+}
+
+@media (max-width: 480px) {
+  .deck { --deck-step: 7px; }
+}

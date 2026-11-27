@@ -1,0 +1,139 @@
+/* ==========================================================================
+   Home hero
+   ========================================================================== */
+
+.hero {
+  position: relative;
+  padding-block: var(--space-6);
+  overflow-x: clip; /* Cards dealt off the deck must never cause sideways scroll. */
+}
+
+.hero__inner {
+  display: grid;
+  gap: var(--space-8);
+  align-items: center;
+}
+
+@media (min-width: 960px) {
+  .hero { padding-block: var(--space-7); }
+
+  .hero__inner {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(var(--space-7), 5vw, var(--space-9));
+  }
+}
+
+/* Intro column ----------------------------------------------------------- */
+
+.hero__intro {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.hero__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-5);
+  color: var(--color-muted);
+  font-size: var(--text-xl);
+  font-weight: 700;
+  text-decoration: none;
+  transition: color var(--duration-fast) var(--ease-out);
+}
+
+.hero__badge-icon {
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 4px;
+  filter: grayscale(1);
+  opacity: 0.45;
+  transition:
+    filter var(--duration-fast) var(--ease-out),
+    opacity var(--duration-fast) var(--ease-out);
+}
+
+.hero__badge:hover { color: var(--color-ink); }
+
+.hero__badge:hover .hero__badge-icon {
+  filter: none;
+  opacity: 1;
+}
+
+.hero__title {
+  margin: 0;
+  line-height: 0;
+}
+
+.hero__logo {
+  width: min(100%, 30rem);
+}
+
+.hero__tagline {
+  margin: var(--space-5) 0 0;
+  font-size: var(--text-xl);
+  font-weight: 700;
+  letter-spacing: var(--tracking-wide);
+  line-height: 1.35;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+/* Short rule under the tagline. */
+.hero__tagline::after {
+  content: "";
+  display: block;
+  width: min(14rem, 60%);
+  height: var(--border-width);
+  margin-top: var(--space-4);
+  background: var(--color-ink);
+}
+
+.hero__lede {
+  max-width: 34ch;
+  margin: var(--space-5) 0 var(--space-6);
+  font-size: var(--text-xl);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+/* When both buttons can't sit side by side, stack them full width rather
+   than letting one wrap on its own. */
+@container (max-width: 27.5rem) {
+  .hero__actions {
+    display: grid;
+    width: 100%;
+  }
+}
+
+/* Divider + entrance ------------------------------------------------------ */
+
+.hero__divider {
+  margin: var(--space-7) 0 0;
+  border: 0;
+  border-top: 1px solid var(--color-rule);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero__intro,
+  .hero__visual {
+    animation: hero-rise 700ms var(--ease-out) both;
+  }
+
+  .hero__visual { animation-delay: 120ms; }
+}
+
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}

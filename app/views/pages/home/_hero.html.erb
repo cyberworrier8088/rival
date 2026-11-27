@@ -1,0 +1,32 @@
+<section class="hero" aria-labelledby="hero-title">
+  <div class="container">
+    <div class="hero__inner">
+      <div class="hero__intro">
+        <%= link_to "https://hackclub.com", class: "hero__badge", rel: "noopener" do %>
+          <%= image_tag "home/icon-square.svg", alt: "", class: "hero__badge-icon", width: 28, height: 28 %>
+          <span>Hack Club</span>
+        <% end %>
+
+        <h1 class="hero__title" id="hero-title">
+          <%= image_tag "rival-logo.png", alt: "Rival", class: "hero__logo", width: 1196, height: 228, fetchpriority: "high" %>
+        </h1>
+
+        <p class="hero__tagline">Teach a computer to play games.</p>
+        <p class="hero__lede">Make bots to play games, get free prizes. Rinse and repeat!</p>
+
+        <div class="hero__actions">
+          <%= link_to root_path(anchor: "how-it-works"), class: "btn btn--primary btn--lg" do %>
+            Start building <span class="btn__icon btn__icon--nudge" aria-hidden="true">→</span>
+          <% end %>
+          <%= link_to "See examples", root_path(anchor: "examples"), class: "btn btn--lg" %>
+        </div>
+      </div>
+
+      <div class="hero__visual">
+        <%= render "shared/card_deck", id: "hero-deck", label: "Games", cards: hero_cards %>
+      </div>
+    </div>
+
+    <hr class="hero__divider">
+  </div>
+</section>

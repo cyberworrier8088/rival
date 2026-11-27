@@ -1,0 +1,19 @@
+<header class="site-header">
+  <div class="container site-header__inner">
+    <p class="site-header__credits">
+      a program by <%= safe_join(credits.map { |credit| credit_handle(credit) }, " and ") %>
+    </p>
+
+    <nav class="site-header__nav" aria-label="Primary">
+      <ul class="site-header__links">
+        <% site_nav.each do |item| %>
+          <li><%= link_to item[:label], root_path(anchor: item[:anchor]), class: "site-header__link" %></li>
+        <% end %>
+      </ul>
+    </nav>
+
+    <%= link_to sign_in_url, class: "btn btn--sm site-header__action" do %>
+      Sign in <span class="btn__icon" aria-hidden="true">↗</span>
+    <% end %>
+  </div>
+</header>

@@ -1,0 +1,47 @@
+<%# locals: (id:, label:, cards:, selected: 0) -%>
+<%#
+  A stack of cards with folder-style tabs. Implements the WAI-ARIA tabs
+  pattern; behaviour lives in card_deck_controller.js. Without JavaScript the
+  selected card is still shown.
+%>
+<div class="deck" data-controller="card-deck">
+  <div class="deck__tabs" role="tablist" aria-label="<%= label %>">
+    <% cards.each_with_index do |card, index| %>
+      <% active = index == selected %>
+      <button type="button"
+              class="deck__tab"
+              id="<%= id %>-tab-<%= card.key %>"
+              role="tab"
+              aria-selected="<%= active %>"
+              aria-controls="<%= id %>-panel-<%= card.key %>"
+              tabindex="<%= active ? 0 : -1 %>"
+              data-card-deck-target="tab"
+              data-action="click->card-deck#select keydown->card-deck#navigate">
+        <% if card.icon %>
+          <%= image_tag card.icon, alt: "", class: "deck__tab-icon", width: 18, height: 18 %>
+        <% elsif card.glyph %>
+          <span class="deck__tab-glyph" aria-hidden="true"><%= card.glyph %></span>
+        <% end %>
+        <span class="deck__tab-label<%= " sr-only" if card.label_hidden %>"><%= card.label %></span>
+      </button>
+    <% end %>
+  </div>
+
+  <div class="deck__stage">
+    <div class="deck__layer deck__layer--dots" aria-hidden="true"></div>
+    <div class="deck__layer deck__layer--back" aria-hidden="true"></div>
+    <div class="deck__layer deck__layer--middle" aria-hidden="true"></div>
+
+    <% cards.each_with_index do |card, index| %>
+      <div class="deck__panel"
+           id="<%= id %>-panel-<%= card.key %>"
+           role="tabpanel"
+           aria-labelledby="<%= id %>-tab-<%= card.key %>"
+           tabindex="0"
+           data-card-deck-target="panel"
+           <%= "hidden" unless index == selected %>>
+        <%= render card.partial, card: card %>
+      </div>
+    <% end %>
+  </div>
+</div>
