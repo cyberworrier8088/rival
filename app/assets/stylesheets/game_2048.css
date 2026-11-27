@@ -1,0 +1,161 @@
+/* ==========================================================================
+   2048 board (pages/home/cards/_game_2048 + game_2048_controller.js), shown
+   inside a game card.
+
+   Tiles live in one absolutely positioned layer and are placed with
+   --row/--col; moving a tile is just changing those, and `translate`
+   transitions it there.
+   ========================================================================== */
+
+.t2048 {
+  --t2048-gap: clamp(0.375rem, 2.2cqi, 0.75rem);
+  /* --t2048-slide (tile slide duration) is set on the card by the controller. */
+  --t2048-well: #f1efe8;
+}
+
+.t2048__board {
+  position: relative;
+  padding: var(--t2048-gap);
+  border: var(--border);
+  border-radius: var(--radius-md);
+  background:
+    repeating-linear-gradient(-45deg, rgb(17 17 17 / 0.12) 0 1px, transparent 1px 5px),
+    var(--color-surface);
+}
+
+.t2048__grid {
+  position: relative;
+  aspect-ratio: 1;
+  container-type: inline-size;
+}
+
+.t2048__slots {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--t2048-gap);
+  height: 100%;
+}
+
+.t2048__slot {
+  border: 2px dashed rgb(17 17 17 / 0.18);
+  border-radius: var(--radius-sm);
+  background: var(--t2048-well);
+}
+
+.t2048__tiles {
+  position: absolute;
+  inset: 0;
+}
+
+/* Tiles ---------------------------------------------------------------------- */
+
+.t2048__tile {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: calc((100% - 3 * var(--t2048-gap)) / 4);
+  aspect-ratio: 1;
+  border: var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: 9cqi;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 1;
+  translate: calc(var(--col) * (100% + var(--t2048-gap))) calc(var(--row) * (100% + var(--t2048-gap)));
+  transition: translate var(--t2048-slide, 100ms) ease-in-out;
+}
+
+.t2048__tile[data-digits="3"] { font-size: 7.5cqi; }
+.t2048__tile[data-digits="4"] { font-size: 6cqi; }
+.t2048__tile[data-digits="5"] { font-size: 5cqi; }
+.t2048__tile[data-digits="6"] { font-size: 4cqi; }
+
+/* Paper greys up to 64, ink from 128, Hack Club red at 2048 and beyond. */
+.t2048__tile[data-value="4"] {
+  background:
+    repeating-linear-gradient(-45deg, rgb(17 17 17 / 0.1) 0 1px, transparent 1px 5px),
+    var(--color-surface);
+}
+.t2048__tile[data-value="8"] { background: #ebe8de; }
+.t2048__tile[data-value="16"] { background: #dcd8ca; }
+.t2048__tile[data-value="32"] { background: #c4bfae; }
+.t2048__tile[data-value="64"] { background: #a29d8d; color: #fff; }
+.t2048__tile[data-value="128"] { background: #6f6b62; color: #fff; }
+.t2048__tile[data-value="256"] { background: #4a4741; color: #fff; }
+.t2048__tile[data-value="512"] { background: #2a2825; color: #fff; }
+.t2048__tile[data-value="1024"] { background: var(--color-ink); color: #fff; }
+
+.t2048__tile[data-value="2048"] {
+  background: var(--color-accent);
+  color: #fff;
+  box-shadow: 0 0 0 3px rgb(236 55 80 / 0.25);
+}
+
+.t2048__tile[data-value="super"] {
+  background:
+    repeating-linear-gradient(-45deg, rgb(255 255 255 / 0.16) 0 2px, transparent 2px 7px),
+    #b8213a;
+  color: #fff;
+}
+
+/* New tiles grow in once the slide has finished; merged tiles pop. */
+.t2048__tile.is-new {
+  animation: t2048-appear 160ms var(--ease-out) var(--t2048-slide, 100ms) backwards;
+}
+
+.t2048__tile.is-merged {
+  z-index: 1;
+  animation: t2048-pop 180ms var(--ease-out) var(--t2048-slide, 100ms) backwards;
+}
+
+.t2048__tile.is-leaving { z-index: 0; }
+
+@keyframes t2048-appear {
+  from { scale: 0; opacity: 0; }
+}
+
+@keyframes t2048-pop {
+  0% { scale: 0.6; }
+  60% { scale: 1.12; }
+}
+
+/* Game over -------------------------------------------------------------------- */
+
+.t2048__overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border-radius: inherit;
+  background: rgb(251 250 246 / 0.86);
+  backdrop-filter: blur(2px);
+  text-align: center;
+  animation: t2048-fade 300ms var(--ease-out);
+}
+
+.t2048__overlay[hidden] { display: none; }
+
+.t2048__overlay-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 1.5rem + 2vw, 3rem);
+  font-style: italic;
+  line-height: 1;
+}
+
+.t2048__overlay-text {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-sm);
+}
+
+@keyframes t2048-fade {
+  from { opacity: 0; }
+}

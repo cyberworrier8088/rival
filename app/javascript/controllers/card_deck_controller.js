@@ -90,6 +90,8 @@ export default class extends Controller {
     })
     this.animations.forEach((animation) => animation.cancel())
     this.animations = []
+    // Lets card content react to being shown or hidden (e.g. pause a game).
+    this.dispatch("change", { detail: { index: this.index } })
   }
 
   updateTabs() {

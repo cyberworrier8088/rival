@@ -1,0 +1,69 @@
+<%# locals: (card:) -%>
+<% description = capture do %>
+  Uses <a href="https://en.wikipedia.org/wiki/Expectimax" target="_blank" rel="noopener">expectimax</a>! Feel free to pause and restart.
+<% end %>
+
+<% controls = capture do %>
+  <dl class="game-card__stats">
+    <div class="game-card__stat">
+      <dt>Score</dt>
+      <dd data-game-2048-target="score">0</dd>
+    </div>
+    <div class="game-card__stat">
+      <dt>Top tile</dt>
+      <dd data-game-2048-target="top">2</dd>
+    </div>
+    <div class="game-card__stat">
+      <dt>Best</dt>
+      <dd data-game-2048-target="best">0</dd>
+    </div>
+  </dl>
+
+  <p class="game-card__status" data-game-2048-target="status" data-state="paused">
+    <span class="game-card__status-dot" aria-hidden="true"></span>
+    <span data-game-2048-target="statusText">Paused.</span>
+  </p>
+
+  <fieldset class="segmented">
+    <legend class="segmented__legend">Speed</legend>
+    <div class="segmented__options">
+      <% { "1" => "1×", "2" => "2×", "4" => "4×", "max" => "Max" }.each do |value, label| %>
+        <label class="segmented__option">
+          <input type="radio"
+                 class="segmented__input"
+                 name="game-2048-speed"
+                 value="<%= value %>"
+                 data-action="change->game-2048#setSpeed"
+                 <%= "checked" if value == "2" %>>
+          <span class="segmented__label"><%= label %></span>
+        </label>
+      <% end %>
+    </div>
+  </fieldset>
+
+  <div class="game-card__actions">
+    <button type="button" class="btn btn--sm" data-game-2048-target="pause" data-action="game-2048#togglePause">Pause</button>
+    <button type="button" class="btn btn--sm" data-action="game-2048#restart">Restart</button>
+  </div>
+<% end %>
+
+<%= render layout: "shared/game_card",
+           locals: { controller: "game-2048", title: card.label, description:, controls:,
+                     data: { action: "visibilitychange@document->game-2048#sync card-deck:change@window->game-2048#sync" } } do %>
+  <div class="t2048">
+    <div class="t2048__board">
+      <div class="t2048__grid" role="img" aria-label="2048 board" data-game-2048-target="board">
+        <div class="t2048__slots">
+          <% 16.times do %><span class="t2048__slot"></span><% end %>
+        </div>
+        <div class="t2048__tiles" data-game-2048-target="tiles"></div>
+      </div>
+
+      <div class="t2048__overlay" data-game-2048-target="overlay" hidden>
+        <p class="t2048__overlay-title">Game over</p>
+        <p class="t2048__overlay-text" data-game-2048-target="overlayText"></p>
+        <button type="button" class="btn btn--sm btn--primary" data-action="game-2048#restart">Play again</button>
+      </div>
+    </div>
+  </div>
+<% end %>

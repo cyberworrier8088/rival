@@ -54,12 +54,29 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "2048 card renders the board and its own controls" do
+    get root_path
+
+    assert_select "#hero-deck-panel-2048 [data-controller=game-2048]" do
+      assert_select ".t2048__slot", count: 16
+      assert_select "[data-game-2048-target=board][role=img]"
+      assert_select "[data-game-2048-target=overlay][hidden] button", text: "Play again"
+      assert_select "input[type=radio][name=game-2048-speed]", count: 4
+      assert_select "[data-game-2048-target=pause]", text: "Pause"
+      assert_select "button", text: "Restart"
+      assert_select "[data-game-2048-target=score]"
+      # Not a versus game: no difficulty or Undo.
+      assert_select "input[name$=difficulty]", count: 0
+      assert_select "button", text: "Undo", count: 0
+    end
+  end
+
   test "game cards share the layout" do
     get root_path
 
-    assert_select ".game-card", count: 2
-    assert_select ".game-card .game-card__title", text: "Chess"
-    assert_select ".game-card .game-card__title", text: "Connect 4"
+    assert_select ".game-card", count: 3
+    [ "Chess", "Connect 4", "2048" ].each { |title| assert_select ".game-card__title", text: title }
+    assert_select ".game-card input[name$=difficulty]", count: 10 # Chess and Connect 4
   end
 
   test "the Stockfish engine is served from public/" do

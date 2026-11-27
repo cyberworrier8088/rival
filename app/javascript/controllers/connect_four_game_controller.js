@@ -1,10 +1,11 @@
 import GameController from "games/game_controller"
-import { Board, COLUMNS, ROWS, Engine } from "games/connect_four"
+import { Board, COLUMNS, ROWS, handle } from "games/connect_four"
+import WorkerClient from "games/worker_client"
 
 // Human vs. the computer at Connect 4. The board is server-rendered: 42 cells
 // (data-cell = row * 7 + column, row 0 at the bottom) drawn behind a frame,
 // and 7 column buttons on top that take clicks, taps and the keyboard.
-// The engine runs in a web worker (see games/connect_four.js).
+// The engine runs in a web worker (see games/worker_client.js).
 
 const OPPONENT = "The computer"
 const EASING_FALL = "cubic-bezier(0.55, 0, 1, 0.45)"
@@ -130,8 +131,8 @@ export default class extends GameController {
   }
 
   think() {
-    this.engine ??= new Engine()
-    return this.engine.bestMove(this.board.moves, this.levelValue)
+    this.engine ??= new WorkerClient("games/connect_four", handle)
+    return this.engine.run({ moves: this.board.moves, level: this.levelValue })
   }
 
   playOpponentMove(column) {

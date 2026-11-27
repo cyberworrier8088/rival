@@ -1,9 +1,8 @@
-// Connect 4: rules, a small alpha-beta engine, and a client that runs the
-// engine in a web worker.
+// Connect 4: rules and a small alpha-beta engine.
 //
-// This one module is both imported by the page (for the rules) and started as
-// a module worker (for the search) via its own import.meta.url, so there's a
-// single copy of the logic and nothing extra to build or serve.
+// The page imports this module for the rules; games/worker_client.js also
+// starts it as a module worker to run handle() off the main thread. Workers
+// can't use the import map, so this module must not import anything.
 
 export const COLUMNS = 7
 export const ROWS = 6
@@ -338,86 +337,17 @@ export function bestMove(board, { depth, noise = 0, timeLimit = Infinity }) {
 
 // Worker ---------------------------------------------------------------------
 
-const isWorker = typeof WorkerGlobalScope !== "undefined" && self instanceof WorkerGlobalScope
+// { moves: [columns...], level: 1–5 } → column to play.
+export function handle({ moves, level } = {}) {
+  return bestMove(Board.from(moves), LEVELS[level] ?? LEVELS[3])
+}
 
-if (isWorker) {
+if (typeof WorkerGlobalScope !== "undefined" && self instanceof WorkerGlobalScope) {
   self.onmessage = ({ data }) => {
-    const { id, moves, level } = data ?? {}
     try {
-      self.postMessage({ id, column: bestMove(Board.from(moves), LEVELS[level] ?? LEVELS[3]) })
+      self.postMessage({ id: data?.id, result: handle(data?.payload) })
     } catch (error) {
-      self.postMessage({ id, error: String(error?.message ?? error) })
+      self.postMessage({ id: data?.id, error: String(error?.message ?? error) })
     }
   }
-}
-
-// Page-side client. Searches run in a module worker started from this file;
-// if workers are unavailable it falls back to searching on the page.
-export class Engine {
-  #worker = null
-  #workerFailed = false
-  #pending = new Map()
-  #nextId = 0
-
-  bestMove(moves, level) {
-    return new Promise((resolve, reject) => {
-      const id = ++this.#nextId
-      const request = { moves: [...moves], level, resolve, reject }
-      this.#pending.set(id, request)
-
-      if (this.#workerFailed) return this.#searchOnPage(id)
-      try {
-        this.#worker ??= this.#spawn()
-        this.#worker.postMessage({ id, moves: request.moves, level })
-      } catch {
-        this.#workerFailed = true
-        this.#searchOnPage(id)
-      }
-    })
-  }
-
-  // Abandons pending searches (the worker finishes and its answer is dropped).
-  stop() {
-    for (const request of this.#pending.values()) request.reject(abortError())
-    this.#pending.clear()
-  }
-
-  terminate() {
-    this.stop()
-    this.#worker?.terminate()
-    this.#worker = null
-  }
-
-  #spawn() {
-    const worker = new Worker(import.meta.url, { type: "module" })
-    worker.onmessage = ({ data }) => {
-      const request = this.#pending.get(data?.id)
-      if (!request) return
-      this.#pending.delete(data.id)
-      data.error ? request.reject(new Error(data.error)) : request.resolve(data.column)
-    }
-    worker.onerror = (event) => {
-      event.preventDefault()
-      worker.terminate()
-      this.#worker = null
-      this.#workerFailed = true
-      for (const id of [...this.#pending.keys()]) this.#searchOnPage(id)
-    }
-    return worker
-  }
-
-  #searchOnPage(id) {
-    const request = this.#pending.get(id)
-    if (!request) return
-    this.#pending.delete(id)
-    try {
-      request.resolve(bestMove(Board.from(request.moves), LEVELS[request.level] ?? LEVELS[3]))
-    } catch (error) {
-      request.reject(error)
-    }
-  }
-}
-
-function abortError() {
-  return new DOMException("Search abandoned", "AbortError")
 }
