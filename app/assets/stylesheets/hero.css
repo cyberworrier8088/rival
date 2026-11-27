@@ -14,11 +14,11 @@
   align-items: center;
 }
 
-@media (min-width: 960px) {
+@media (min-width: 1200px) {
   .hero { padding-block: var(--space-7); }
 
   .hero__inner {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-columns: minmax(0, 3fr) minmax(0, 5fr);
     gap: clamp(var(--space-7), 5vw, var(--space-9));
   }
 }

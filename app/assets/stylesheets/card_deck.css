@@ -133,7 +133,7 @@
   flex-direction: column;
   min-width: 0;
   min-height: clamp(17.5rem, 30vw, 26rem);
-  padding: clamp(var(--space-5), 3vw, var(--space-6));
+  padding: clamp(var(--space-4), 3vw, var(--space-6));
   border: var(--border);
   border-radius: 0 var(--radius-md) var(--radius-md) var(--radius-md);
   background: var(--color-surface);
@@ -141,7 +141,13 @@
   will-change: transform, opacity;
 }
 
-.deck__panel[hidden] { display: none; }
+/* Hidden cards keep their place in the grid so the deck is always as tall as
+   its tallest card and doesn't jump when switching. visibility: hidden also
+   removes them from the accessibility tree, tab order and hit-testing. */
+.deck__panel[hidden] {
+  display: flex;
+  visibility: hidden;
+}
 
 .deck__panel:focus-visible { outline-offset: -8px; }
 

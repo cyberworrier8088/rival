@@ -28,6 +28,24 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "chess card renders the board, engine and controls" do
+    get root_path
+
+    assert_select "#hero-deck-panel-chess [data-controller=chess-game][data-chess-game-engine-url-value=?]", ChessHelper::STOCKFISH_URL do
+      assert_select "[data-square]", count: 64
+      assert_select "[data-square][tabindex='0']", count: 1
+      assert_select ".chess__square .chess__piece:not([data-piece=''])", count: 32
+      assert_select "input[type=radio][name=chess-difficulty]", count: 5
+      assert_select "input[type=radio][name=chess-difficulty][checked]", count: 1
+      assert_select "[aria-live=polite]"
+    end
+  end
+
+  test "the Stockfish engine is served from public/" do
+    assert File.exist?(Rails.public_path.join(ChessHelper::STOCKFISH_URL.delete_prefix("/")))
+    assert File.exist?(Rails.public_path.join(ChessHelper::STOCKFISH_URL.delete_prefix("/").sub(/\.js\z/, ".wasm")))
+  end
+
   test "card keys must be safe for element ids" do
     assert_raises(ArgumentError) { CardDeckHelper::Card.new(key: "bad key\"", label: "Bad") }
   end

@@ -1,0 +1,68 @@
+/* ==========================================================================
+   Segmented control: a row of radio buttons that reads as one control.
+   <fieldset class="segmented">
+     <legend class="segmented__legend">…</legend>
+     <div class="segmented__options">
+       <label class="segmented__option">
+         <input type="radio" class="segmented__input"> <span class="segmented__label">…</span>
+       </label> …
+   ========================================================================== */
+
+.segmented {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.segmented__legend {
+  margin-bottom: var(--space-2);
+  padding: 0;
+  font-size: var(--text-sm);
+}
+
+.segmented__options {
+  display: flex;
+  overflow: hidden;
+  border: var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+}
+
+.segmented__option {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 2.25rem;
+}
+
+.segmented__option + .segmented__option { border-left: var(--border); }
+
+.segmented__input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.segmented__label {
+  display: grid;
+  place-items: center;
+  min-height: 2.5rem;
+  font-size: var(--text-sm);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+
+.segmented__input:hover + .segmented__label { background: var(--color-surface-hover); }
+
+.segmented__input:checked + .segmented__label {
+  background: var(--color-ink);
+  color: var(--color-surface);
+}
+
+.segmented__input:focus-visible + .segmented__label {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -4px;
+}

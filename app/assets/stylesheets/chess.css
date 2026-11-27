@@ -1,0 +1,339 @@
+/* ==========================================================================
+   Chess card (pages/home/cards/_chess + chess_game_controller.js)
+   ========================================================================== */
+
+.chess {
+  --chess-light: var(--color-surface);
+  --chess-dark: #f1efe8;
+  --chess-hatch: rgb(17 17 17 / 0.16);
+  --chess-last: #fff0a3;
+  --chess-selected: #ffd84a;
+  --chess-hint: rgb(17 17 17 / 0.22);
+  --chess-check: 236 55 80; /* --color-accent as RGB channels */
+
+  container-type: inline-size;
+  flex: 1;
+}
+
+/* Layout: stacked when narrow, board beside the copy when there's room. */
+.chess__layout {
+  display: grid;
+  grid-template-areas:
+    "head"
+    "board"
+    "controls";
+  gap: var(--space-5);
+}
+
+.chess__layout > * { min-width: 0; }
+
+@container (min-width: 30rem) {
+  .chess__layout {
+    grid-template-columns: minmax(0, 1.5fr) minmax(12rem, 1fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      "board head"
+      "board controls";
+    column-gap: clamp(var(--space-5), 4cqi, var(--space-7));
+  }
+}
+
+/* Head ------------------------------------------------------------------- */
+
+.chess__head { grid-area: head; }
+
+.chess__title {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 2rem + 2vw, 3.75rem);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 0.95;
+}
+
+.chess__description {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.chess__description a {
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.chess__description a:hover { color: var(--color-accent); }
+
+/* Board ------------------------------------------------------------------ */
+
+.chess__board-wrap {
+  grid-area: board;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: var(--space-2);
+  row-gap: var(--space-1);
+  align-self: start;
+  width: 100%;
+  max-width: 32rem;
+  justify-self: center;
+}
+
+.chess__ranks,
+.chess__files {
+  display: flex;
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  line-height: 1;
+  user-select: none;
+}
+
+.chess__ranks { flex-direction: column; }
+.chess__files { grid-column: 2; }
+
+.chess__ranks span,
+.chess__files span {
+  display: grid;
+  flex: 1;
+  place-items: center;
+}
+
+.chess[data-player="b"] .chess__ranks { flex-direction: column-reverse; }
+.chess[data-player="b"] .chess__files { flex-direction: row-reverse; }
+
+.chess__area {
+  position: relative;
+  border: var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.chess__board {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  aspect-ratio: 1;
+  isolation: isolate;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.chess__square {
+  position: relative;
+  display: block;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background-color: var(--chess-light);
+  cursor: default;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.chess__square--dark {
+  background-color: var(--chess-dark);
+  background-image: repeating-linear-gradient(-45deg, var(--chess-hatch) 0 1px, transparent 1px 5px);
+}
+
+.chess__square[data-last] { background-color: var(--chess-last); }
+.chess__square[data-selected] { background-color: var(--chess-selected); }
+
+.chess__square[data-check] {
+  background-image: radial-gradient(
+    circle,
+    rgb(var(--chess-check) / 0.85) 0,
+    rgb(var(--chess-check) / 0.45) 40%,
+    rgb(var(--chess-check) / 0) 72%
+  );
+}
+
+.chess__square:focus-visible {
+  z-index: 3;
+  outline: 3px solid var(--color-accent);
+  outline-offset: -3px;
+}
+
+/* Legal-move hints: a dot for quiet moves, a ring for captures. */
+.chess__square[data-target]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.chess__square[data-target="move"]::after {
+  background: radial-gradient(circle, var(--chess-hint) 0 16%, transparent 17%);
+}
+
+.chess__square[data-target="capture"]::after {
+  background: radial-gradient(circle, transparent 0 62%, var(--chess-hint) 63%);
+}
+
+.chess__square[data-target] { cursor: pointer; }
+.chess__square[data-target]:hover { background-color: var(--chess-last); }
+
+/* Pieces ------------------------------------------------------------------ */
+
+.chess__piece {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: center / 88% no-repeat;
+  pointer-events: none;
+}
+
+.chess__piece[data-piece="wK"] { background-image: url("chess/wK.svg"); }
+.chess__piece[data-piece="wQ"] { background-image: url("chess/wQ.svg"); }
+.chess__piece[data-piece="wR"] { background-image: url("chess/wR.svg"); }
+.chess__piece[data-piece="wB"] { background-image: url("chess/wB.svg"); }
+.chess__piece[data-piece="wN"] { background-image: url("chess/wN.svg"); }
+.chess__piece[data-piece="wP"] { background-image: url("chess/wP.svg"); }
+.chess__piece[data-piece="bK"] { background-image: url("chess/bK.svg"); }
+.chess__piece[data-piece="bQ"] { background-image: url("chess/bQ.svg"); }
+.chess__piece[data-piece="bR"] { background-image: url("chess/bR.svg"); }
+.chess__piece[data-piece="bB"] { background-image: url("chess/bB.svg"); }
+.chess__piece[data-piece="bN"] { background-image: url("chess/bN.svg"); }
+.chess__piece[data-piece="bP"] { background-image: url("chess/bP.svg"); }
+
+/* The player's own pieces can be picked up: grab cursor, and no scrolling
+   when a drag starts on them (everywhere else the page still scrolls). */
+.chess[data-player="w"] .chess__board:not([data-locked]) .chess__square:has(> [data-piece^="w"]),
+.chess[data-player="b"] .chess__board:not([data-locked]) .chess__square:has(> [data-piece^="b"]) {
+  cursor: grab;
+  touch-action: none;
+}
+
+.chess__square[data-dragging] > .chess__piece { opacity: 0.3; }
+
+.chess__ghost {
+  inset: 0 auto auto 0;
+  z-index: 5;
+  /* Slightly larger than a square (12.5%) while held. Sized directly rather
+     than with `scale`, which would also scale the translate() offsets. */
+  width: 14.5%;
+  height: 14.5%;
+  filter: drop-shadow(0 6px 6px rgb(0 0 0 / 0.25));
+  will-change: transform;
+}
+
+.chess__ghost[hidden] { display: none; }
+
+/* Promotion picker -------------------------------------------------------- */
+
+.chess__promotion {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-3);
+  background: rgb(251 250 246 / 0.82);
+  backdrop-filter: blur(2px);
+}
+
+.chess__promotion[hidden] { display: none; }
+
+.chess__promotion-options {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.chess__promotion-option {
+  position: relative;
+  width: clamp(2.75rem, 14cqi, 4rem);
+  aspect-ratio: 1;
+  padding: 0;
+  border: var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  cursor: pointer;
+  transition: transform var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.chess__promotion-option:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: var(--shadow-hard);
+}
+
+.chess__promotion-cancel {
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  background: none;
+  font-size: var(--text-sm);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* Controls ---------------------------------------------------------------- */
+
+.chess__controls {
+  grid-area: controls;
+  display: grid;
+  gap: var(--space-5);
+  align-content: start;
+}
+
+.chess__status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2rem;
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.chess__status-dot {
+  flex: none;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: var(--color-ink);
+}
+
+.chess__status[data-state="thinking"] .chess__status-dot {
+  background: var(--color-accent);
+  animation: chess-pulse 900ms ease-in-out infinite alternate;
+}
+
+.chess__status[data-state="over"] .chess__status-dot { background: var(--color-accent); }
+
+.chess__status[data-state="error"] { color: var(--color-accent); }
+.chess__status[data-state="error"] .chess__status-dot { background: var(--color-accent); }
+
+.chess__retry {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+@keyframes chess-pulse {
+  from { opacity: 0.25; scale: 0.8; }
+}
+
+.chess__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.chess__actions .btn { flex: 1 0 auto; }
+
+.chess__actions .btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
