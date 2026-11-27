@@ -17,6 +17,16 @@ module ApplicationHelper
   SIGN_IN_URL = "#".freeze
   SHOP_URL = "#".freeze
 
+  # Hack Club links in the site footer.
+  FOOTER_LINKS = [
+    { label: "slack", url: "https://hackclub.com/slack" },
+    { label: "clubs", url: "https://hackclub.com/clubs" },
+    { label: "hackatime", url: "https://hackatime.hackclub.com" },
+    { label: "privacy", url: "https://hackclub.com/privacy-and-terms" },
+    { label: "fulfillment", url: "https://fulfillment.hackclub.com" }
+  ].freeze
+
+  def footer_links = FOOTER_LINKS
   def site_nav = SITE_NAV
   def credits = CREDITS
   def sign_in_url = SIGN_IN_URL

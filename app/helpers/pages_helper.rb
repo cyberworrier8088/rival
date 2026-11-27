@@ -27,4 +27,23 @@ module PagesHelper
                           link_to("shop", shop_url), "!" ]) }
     ]
   end
+
+  HACK_CLUB_SLACK_URL = "https://hackclub.com/slack".freeze
+
+  # FAQ entries. Answers are HTML-safe so they can contain links.
+  def faqs
+    [
+      { question: "Who can join?",
+        answer: "Anyone 18 or under, anywhere in the world. It's free." },
+      { question: "I'm a total beginner. Can I still do this?",
+        answer: "Yes! You can start with a super simple game like Tic-Tac-Toe." },
+      { question: "What type of games are allowed?",
+        answer: "Any game that can be played using a bot. You can even invent your own!" },
+      { question: "What do I get?",
+        answer: safe_join([ "You can choose anything from the ", link_to("shop", shop_url), " and we'll ship it!" ]) },
+      { question: "Where do I get help?",
+        answer: safe_join([ "Ask in the ", link_to("Hack Club Slack", HACK_CLUB_SLACK_URL, target: "_blank", rel: "noopener"),
+                            ". Someone there has hit your error before." ]) }
+    ]
+  end
 end

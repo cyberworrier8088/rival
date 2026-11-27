@@ -146,6 +146,7 @@
 .t2048__overlay-title {
   margin: 0;
   font-family: var(--font-display);
+  -webkit-text-stroke: var(--display-stroke) currentColor;
   font-size: clamp(2rem, 1.5rem + 2vw, 3rem);
   font-style: italic;
   line-height: 1;

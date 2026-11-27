@@ -1,0 +1,31 @@
+<section class="faq" id="faq" aria-labelledby="faq-title">
+  <div class="container">
+    <%= render "shared/section_heading", title: "Questions", id: "faq-title" %>
+
+    <div class="faq__layout">
+      <aside class="faq__aside">
+        <p class="faq__lede">Everything you need to know before you start building.</p>
+        <p class="faq__help">
+          Still stuck?
+          <%= link_to "Ask in the Slack", PagesHelper::HACK_CLUB_SLACK_URL, class: "btn btn--sm", target: "_blank", rel: "noopener" %>
+        </p>
+      </aside>
+
+      <div class="faq__list">
+        <% faqs.each_with_index do |faq, index| %>
+          <%# A shared `name` makes these an accordion: opening one closes the rest. %>
+          <details class="faq-item" name="faq" <%= "open" if index.zero? %>>
+            <summary class="faq-item__question">
+              <span class="faq-item__number" aria-hidden="true"><%= format("%02d", index + 1) %></span>
+              <span class="faq-item__text"><%= faq[:question] %></span>
+              <span class="faq-item__icon" aria-hidden="true"></span>
+            </summary>
+            <div class="faq-item__answer">
+              <p><%= faq[:answer] %></p>
+            </div>
+          </details>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,121 @@
+/* ==========================================================================
+   Site footer (shared/_site_footer)
+   ========================================================================== */
+
+.site-footer {
+  padding-block: var(--space-7) var(--space-6);
+  overflow-x: clip;
+}
+
+/* "Your move." beside the artwork, which sits on the rule below them. */
+.site-footer__top {
+  display: grid;
+  gap: var(--space-6);
+  align-items: end;
+  border-bottom: 1px solid var(--color-rule);
+}
+
+@media (min-width: 900px) {
+  .site-footer__top {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: var(--space-7);
+  }
+}
+
+.site-footer__cta {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-5);
+  align-self: center;
+}
+
+.site-footer__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(3.25rem, 2.25rem + 4.5vw, 6rem);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  -webkit-text-stroke: var(--display-stroke) currentColor;
+}
+
+.site-footer__art {
+  display: block;
+  width: 100%;
+  height: auto;
+  /* Its baseline overlaps the rule, so the board appears to rest on it. */
+  margin-bottom: -1px;
+}
+
+/* Credits and links ------------------------------------------------------------ */
+
+.site-footer__bottom {
+  display: grid;
+  gap: var(--space-5);
+  padding-top: var(--space-5);
+}
+
+@media (min-width: 900px) {
+  .site-footer__bottom {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-7);
+    align-items: start;
+  }
+}
+
+.site-footer__about {
+  max-width: 54ch;
+  margin: 0;
+  color: var(--color-ink-soft);
+  font-size: var(--text-sm);
+  font-style: italic;
+  line-height: 1.6;
+}
+
+.site-footer__about a {
+  color: var(--color-ink);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.site-footer__about a:hover { color: var(--color-accent); }
+
+.site-footer__heart {
+  color: var(--color-accent);
+  font-style: normal;
+}
+
+.site-footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) clamp(var(--space-5), 3vw, var(--space-7));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-footer__link {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  text-underline-offset: 5px;
+}
+
+.site-footer__link:hover {
+  color: var(--color-accent);
+  text-decoration-line: underline;
+}
+
+/* Display-type button ("Start playing →"). */
+.btn--display {
+  min-height: 3.25rem;
+  padding-inline: var(--space-5);
+  font-family: var(--font-display);
+  -webkit-text-stroke: var(--display-stroke) currentColor;
+  font-size: clamp(1.5rem, 1.25rem + 0.8vw, 1.875rem);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0.03em;
+}

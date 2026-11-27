@@ -97,6 +97,30 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "faq renders an accordion with the first answer open" do
+    get root_path
+
+    assert_select "section#faq[aria-labelledby=faq-title]" do
+      assert_select "h2#faq-title", text: "Questions"
+      assert_select "details.faq-item[name=faq]", count: 5
+      assert_select "details.faq-item[open]", count: 1
+      assert_select "details.faq-item:first-of-type summary", text: /Who can join\?/
+      assert_select ".faq-item__answer a[href='https://hackclub.com/slack']", text: "Hack Club Slack"
+    end
+  end
+
+  test "footer has the call to action, credits and Hack Club links" do
+    get root_path
+
+    assert_select "footer.site-footer" do
+      assert_select "h2.site-footer__title", text: "Your move."
+      assert_select "a.btn", text: /Start playing/
+      assert_select "img.site-footer__art[alt=''][loading=lazy]"
+      assert_select ".site-footer__about a[href='https://hackclub.com']", text: "Hack Club"
+      assert_select "nav[aria-label='Hack Club'] a.site-footer__link", count: ApplicationHelper::FOOTER_LINKS.size
+    end
+  end
+
   test "there is no snake card" do
     get root_path
 

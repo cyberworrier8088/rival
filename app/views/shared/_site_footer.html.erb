@@ -1,0 +1,31 @@
+<footer class="site-footer">
+  <div class="container">
+    <div class="site-footer__top">
+      <div class="site-footer__cta">
+        <h2 class="site-footer__title">Your move.</h2>
+        <%= link_to sign_in_url, class: "btn btn--primary btn--display" do %>
+          Start playing <span class="btn__icon btn__icon--nudge" aria-hidden="true">→</span>
+        <% end %>
+      </div>
+      <%= image_tag "home/footer-image.png", alt: "", class: "site-footer__art",
+                    width: 830, height: 279, loading: "lazy", decoding: "async" %>
+    </div>
+
+    <div class="site-footer__bottom">
+      <p class="site-footer__about">
+        Made with <span class="site-footer__heart" aria-hidden="true">♥</span><span class="sr-only">love</span>
+        by teenagers, for teenagers at <%= link_to "Hack Club", "https://hackclub.com" %>,
+        a 501(c)(3) nonprofit and a network of 100k+ technical high schoolers.
+        A program by <%= safe_join(credits.map { |credit| credit_handle(credit) }, " and ") %>.
+      </p>
+
+      <nav class="site-footer__nav" aria-label="Hack Club">
+        <ul class="site-footer__links">
+          <% footer_links.each do |link| %>
+            <li><%= link_to link[:label], link[:url], class: "site-footer__link" %></li>
+          <% end %>
+        </ul>
+      </nav>
+    </div>
+  </div>
+</footer>
