@@ -1,0 +1,189 @@
+/* ==========================================================================
+   Connect 4 board (pages/home/cards/_connect_four +
+   connect_four_game_controller.js), shown inside a game card.
+
+   Each cell stacks: the disc (z 1), a hatched frame with a round hole cut out
+   by a mask (z 2) and the hole's outline (z 3). Discs dropping through the
+   board are therefore only visible through the holes they pass.
+   ========================================================================== */
+
+.c4 {
+  --c4-player-1: var(--color-ink);
+  --c4-player-2: var(--color-accent);
+  --c4-frame: var(--color-surface);
+  --c4-hatch: rgb(17 17 17 / 0.16);
+  --c4-well: #f1efe8; /* Seen through empty holes. */
+  --c4-hole: 78%; /* Hole diameter, relative to a cell. */
+  --c4-disc-inset: 13%;
+
+  display: grid;
+  gap: var(--space-2);
+}
+
+/* Discs -------------------------------------------------------------------- */
+
+.c4__disc {
+  display: block;
+  border-radius: 50%;
+}
+
+.c4__disc[data-player="1"] {
+  background: radial-gradient(circle at 35% 30%, #505050, var(--c4-player-1) 58%);
+}
+
+.c4__disc[data-player="2"] {
+  background: radial-gradient(circle at 35% 30%, #ff8a9a, var(--c4-player-2) 55%, #c8233b);
+}
+
+/* The inner ring moulded into real discs. */
+.c4__disc[data-player="1"]::after,
+.c4__disc[data-player="2"]::after {
+  content: "";
+  position: absolute;
+  inset: 22%;
+  border: 2px solid rgb(255 255 255 / 0.16);
+  border-radius: 50%;
+}
+
+/* Preview: the player's disc hovering over the column they're aiming at. */
+.c4__preview {
+  position: relative;
+  aspect-ratio: 7 / 1;
+}
+
+.c4__preview-disc {
+  position: absolute;
+  top: 50%;
+  left: calc((var(--column, 3) + 0.5) * 100% / 7);
+  width: calc(100% / 7 * 0.74);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  transition: left 140ms var(--ease-out);
+}
+
+.c4__preview-disc[hidden] { display: none; }
+
+/* Board -------------------------------------------------------------------- */
+
+.c4__board {
+  position: relative;
+  overflow: hidden;
+  border: var(--border);
+  border-radius: var(--radius-md);
+  background: var(--c4-well);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.c4__grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  isolation: isolate;
+}
+
+.c4__cell {
+  position: relative;
+  aspect-ratio: 1;
+}
+
+.c4__cell > .c4__disc {
+  position: absolute;
+  inset: var(--c4-disc-inset);
+  z-index: 1;
+}
+
+/* Frame, with the hole masked out. Overlaps by 1px to avoid hairline seams. */
+.c4__cell::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: 2;
+  background:
+    repeating-linear-gradient(-45deg, var(--c4-hatch) 0 1px, transparent 1px 5px),
+    var(--c4-frame);
+  mask: radial-gradient(circle closest-side, transparent var(--c4-hole), #000 calc(var(--c4-hole) + 1px));
+  pointer-events: none;
+}
+
+/* Hole outline. */
+.c4__cell::before {
+  content: "";
+  position: absolute;
+  inset: calc((100% - var(--c4-hole)) / 2);
+  z-index: 3;
+  border: var(--border);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+/* Most recent disc: a small centre mark. Winning line: a pulsing one. */
+.c4__cell[data-last] > .c4__disc::after {
+  inset: 38%;
+  border: 0;
+  background: rgb(255 255 255 / 0.55);
+}
+
+.c4__cell[data-win] > .c4__disc::after {
+  inset: 30%;
+  border: 0;
+  background: var(--color-surface);
+  animation: c4-win 800ms ease-in-out infinite alternate;
+}
+
+@keyframes c4-win {
+  from { scale: 0.6; opacity: 0.6; }
+}
+
+/* Column buttons ------------------------------------------------------------ */
+
+.c4__columns {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+}
+
+.c4__column {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+.c4__column:hover:not([aria-disabled="true"]) { background: rgb(17 17 17 / 0.06); }
+.c4__column[aria-disabled="true"] { cursor: default; }
+
+.c4__column:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: -3px;
+}
+
+/* Legend ------------------------------------------------------------------- */
+
+.c4__legend {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-5);
+  margin: var(--space-1) 0 0;
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+
+.c4__legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.c4__legend .c4__disc {
+  position: relative;
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.c4__legend .c4__disc::after { display: none; }

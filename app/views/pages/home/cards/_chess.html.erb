@@ -1,99 +1,60 @@
 <%# locals: (card:) -%>
-<div class="chess"
-     data-controller="chess-game"
-     data-chess-game-engine-url-value="<%= stockfish_url %>"
-     data-player="w">
-  <div class="chess__layout">
-    <div class="chess__head">
-      <h2 class="chess__title"><%= card.label %></h2>
-      <p class="chess__description">
-        The classic game of strategy and foresight! Play against
-        <%= link_to "Stockfish", "https://stockfishchess.org", target: "_blank", rel: "noopener" %>
-        here (try messing with the difficulty setting).
-      </p>
+<% description = capture do %>
+  The classic game of strategy and foresight! Play against
+  <%= link_to "Stockfish", "https://stockfishchess.org", target: "_blank", rel: "noopener" %>
+  here (try messing with the difficulty setting).
+<% end %>
+
+<%= render layout: "shared/game_card",
+           locals: { controller: "chess-game", title: card.label, description:,
+                     data: { "chess-game-engine-url-value": stockfish_url, player: "w" } } do %>
+  <div class="chess">
+    <div class="chess__ranks" aria-hidden="true">
+      <% 8.downto(1) do |rank| %><span><%= rank %></span><% end %>
     </div>
 
-    <div class="chess__board-wrap">
-      <div class="chess__ranks" aria-hidden="true">
-        <% 8.downto(1) do |rank| %><span><%= rank %></span><% end %>
+    <div class="chess__area">
+      <div class="chess__board"
+           role="group"
+           aria-label="Chess board"
+           data-chess-game-target="board"
+           data-action="pointerdown->chess-game#pointerDown pointermove->chess-game#pointerMove pointerup->chess-game#pointerUp pointercancel->chess-game#pointerCancel click->chess-game#activate keydown->chess-game#navigate">
+        <% chess_squares.each do |square| %>
+          <button type="button"
+                  class="chess__square<%= " chess__square--dark" if square.dark %>"
+                  data-square="<%= square.name %>"
+                  aria-label="<%= square.label %>"
+                  tabindex="<%= square.name == "e2" ? 0 : -1 %>">
+            <span class="chess__piece" data-piece="<%= square.piece %>"></span>
+          </button>
+        <% end %>
       </div>
 
-      <div class="chess__area">
-        <div class="chess__board"
-             role="group"
-             aria-label="Chess board"
-             data-chess-game-target="board"
-             data-action="pointerdown->chess-game#pointerDown pointermove->chess-game#pointerMove pointerup->chess-game#pointerUp pointercancel->chess-game#pointerCancel click->chess-game#activate keydown->chess-game#navigate">
-          <% chess_squares.each do |square| %>
+      <div class="chess__ghost chess__piece" data-chess-game-target="ghost" hidden></div>
+
+      <div class="chess__promotion"
+           role="dialog"
+           aria-label="Promote pawn to"
+           data-chess-game-target="promotion"
+           data-action="keydown->chess-game#promotionKeydown"
+           hidden>
+        <div class="chess__promotion-options">
+          <% { "Q" => "Queen", "R" => "Rook", "B" => "Bishop", "N" => "Knight" }.each do |kind, name| %>
             <button type="button"
-                    class="chess__square<%= " chess__square--dark" if square.dark %>"
-                    data-square="<%= square.name %>"
-                    aria-label="<%= square.label %>"
-                    tabindex="<%= square.name == "e2" ? 0 : -1 %>">
-              <span class="chess__piece" data-piece="<%= square.piece %>"></span>
+                    class="chess__promotion-option"
+                    aria-label="<%= name %>"
+                    data-action="chess-game#promote"
+                    data-chess-game-piece-param="<%= kind.downcase %>">
+              <span class="chess__piece" data-kind="<%= kind %>"></span>
             </button>
           <% end %>
         </div>
-
-        <div class="chess__ghost chess__piece" data-chess-game-target="ghost" hidden></div>
-
-        <div class="chess__promotion"
-             role="dialog"
-             aria-label="Promote pawn to"
-             data-chess-game-target="promotion"
-             data-action="keydown->chess-game#promotionKeydown"
-             hidden>
-          <div class="chess__promotion-options">
-            <% { "Q" => "Queen", "R" => "Rook", "B" => "Bishop", "N" => "Knight" }.each do |kind, name| %>
-              <button type="button"
-                      class="chess__promotion-option"
-                      aria-label="<%= name %>"
-                      data-action="chess-game#promote"
-                      data-chess-game-piece-param="<%= kind.downcase %>">
-                <span class="chess__piece" data-kind="<%= kind %>"></span>
-              </button>
-            <% end %>
-          </div>
-          <button type="button" class="chess__promotion-cancel" data-action="chess-game#promote" data-chess-game-piece-param="">Cancel</button>
-        </div>
-      </div>
-
-      <div class="chess__files" aria-hidden="true">
-        <% ChessHelper::FILES.each do |file| %><span><%= file %></span><% end %>
+        <button type="button" class="chess__promotion-cancel" data-action="chess-game#promote" data-chess-game-piece-param="">Cancel</button>
       </div>
     </div>
 
-    <div class="chess__controls">
-      <p class="chess__status" data-chess-game-target="status" data-state="turn">
-        <span class="chess__status-dot" aria-hidden="true"></span>
-        <span data-chess-game-target="statusText">Your move.</span>
-        <button type="button" class="chess__retry" data-chess-game-target="retry" data-action="chess-game#retry" hidden>Retry</button>
-      </p>
-
-      <fieldset class="segmented">
-        <legend class="segmented__legend">Difficulty</legend>
-        <div class="segmented__options">
-          <% (1..5).each do |level| %>
-            <label class="segmented__option">
-              <input type="radio"
-                     class="segmented__input"
-                     name="chess-difficulty"
-                     value="<%= level %>"
-                     data-action="change->chess-game#setLevel"
-                     <%= "checked" if level == 3 %>>
-              <span class="segmented__label"><%= level %></span>
-            </label>
-          <% end %>
-        </div>
-      </fieldset>
-
-      <div class="chess__actions">
-        <button type="button" class="btn btn--sm" data-action="chess-game#newGame">New game</button>
-        <button type="button" class="btn btn--sm" data-action="chess-game#undo" data-chess-game-target="undo" disabled>Undo</button>
-        <button type="button" class="btn btn--sm" data-action="chess-game#swapSides">Switch sides</button>
-      </div>
+    <div class="chess__files" aria-hidden="true">
+      <% ChessHelper::FILES.each do |file| %><span><%= file %></span><% end %>
     </div>
   </div>
-
-  <p class="sr-only" aria-live="polite" data-chess-game-target="announcer"></p>
-</div>
+<% end %>

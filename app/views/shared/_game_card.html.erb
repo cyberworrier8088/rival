@@ -1,0 +1,52 @@
+<%# locals: (controller:, title:, description:, data: {}) -%>
+<%#
+  Layout for a "you vs. the computer" game card: title and description, the
+  board (the block passed to `render layout:`), then status, difficulty and
+  game buttons. `controller` is a Stimulus identifier whose controller extends
+  games/game_controller.js, which provides the actions and targets used here.
+%>
+<%= tag.div class: "game-card", data: { controller:, **data } do %>
+  <div class="game-card__layout">
+    <div class="game-card__head">
+      <h2 class="game-card__title"><%= title %></h2>
+      <p class="game-card__description"><%= description %></p>
+    </div>
+
+    <div class="game-card__board">
+      <%= yield %>
+    </div>
+
+    <div class="game-card__controls">
+      <p class="game-card__status" data-<%= controller %>-target="status" data-state="turn">
+        <span class="game-card__status-dot" aria-hidden="true"></span>
+        <span data-<%= controller %>-target="statusText">Your move.</span>
+        <button type="button" class="game-card__retry" data-<%= controller %>-target="retry" data-action="<%= controller %>#retry" hidden>Retry</button>
+      </p>
+
+      <fieldset class="segmented">
+        <legend class="segmented__legend">Difficulty</legend>
+        <div class="segmented__options">
+          <% (1..5).each do |level| %>
+            <label class="segmented__option">
+              <input type="radio"
+                     class="segmented__input"
+                     name="<%= controller %>-difficulty"
+                     value="<%= level %>"
+                     data-action="change-><%= controller %>#setLevel"
+                     <%= "checked" if level == 3 %>>
+              <span class="segmented__label"><%= level %></span>
+            </label>
+          <% end %>
+        </div>
+      </fieldset>
+
+      <div class="game-card__actions">
+        <button type="button" class="btn btn--sm" data-action="<%= controller %>#newGame">New game</button>
+        <button type="button" class="btn btn--sm" data-action="<%= controller %>#undo" data-<%= controller %>-target="undo" disabled>Undo</button>
+        <button type="button" class="btn btn--sm" data-action="<%= controller %>#swapSides">Switch sides</button>
+      </div>
+    </div>
+  </div>
+
+  <p class="sr-only" aria-live="polite" data-<%= controller %>-target="announcer"></p>
+<% end %>

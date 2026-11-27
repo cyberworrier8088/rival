@@ -1,6 +1,6 @@
-import { Controller } from "@hotwired/stimulus"
 import { Chess } from "chess.js"
-import Engine from "chess/engine"
+import GameController from "games/game_controller"
+import Engine from "games/stockfish"
 
 // Human vs. Stockfish. chess.js owns the rules and game state; the engine is
 // a web worker fetched lazily the first time it's needed (or when the player
@@ -21,17 +21,17 @@ const LEVELS = {
 }
 
 const MOVE_MS = 220
-const MIN_REPLY_MS = 450 // Instant replies feel jarring; let the player's move land first.
 const DRAG_THRESHOLD = 4
 const EASING = "cubic-bezier(0.22, 1, 0.36, 1)"
 
-const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+export default class extends GameController {
+  static targets = ["board", "ghost", "promotion"]
+  static values = { engineUrl: String }
 
-export default class extends Controller {
-  static targets = ["board", "ghost", "promotion", "status", "statusText", "retry", "undo", "announcer"]
-  static values = { engineUrl: String, level: { type: Number, default: 3 } }
+  opponentName = "Stockfish"
 
   connect() {
+    super.connect()
     this.game = new Chess()
     this.player = "w"
     this.orientation = "w"
@@ -39,11 +39,8 @@ export default class extends Controller {
     this.moveTargets = new Map()
     this.lastMove = null
     this.focusSquare = "e2"
-    this.thinking = false
-    this.engineError = false
     this.promoting = false
     this.drag = null
-    this.searchId = 0
     this.motion = window.matchMedia("(prefers-reduced-motion: reduce)")
     // Server order: a8 → h1.
     this.squareList = [...this.boardTarget.querySelectorAll("[data-square]")]
@@ -53,7 +50,7 @@ export default class extends Controller {
   }
 
   disconnect() {
-    this.searchId++
+    super.disconnect()
     this.resolvePromotion?.(null)
     this.engine?.terminate()
     this.engine = null
@@ -62,7 +59,7 @@ export default class extends Controller {
   // Actions ------------------------------------------------------------------
 
   newGame() {
-    this.cancelSearch()
+    this.cancelThinking()
     this.closePromotion()
     this.engine?.newGame()
     this.game.reset()
@@ -70,12 +67,12 @@ export default class extends Controller {
     this.deselect()
     this.positionChanged()
     this.announce("New game.")
-    this.maybeEngineMove()
+    this.maybeOpponentMove()
   }
 
   undo() {
     if (!this.canUndo) return
-    this.cancelSearch()
+    this.cancelThinking()
     this.closePromotion()
     // Take back to the player's most recent turn (one or two plies).
     do {
@@ -85,11 +82,11 @@ export default class extends Controller {
     this.deselect()
     this.positionChanged()
     this.announce("Move taken back.")
-    this.maybeEngineMove()
+    this.maybeOpponentMove()
   }
 
   swapSides() {
-    this.cancelSearch()
+    this.cancelThinking()
     this.closePromotion()
     this.player = this.player === "w" ? "b" : "w"
     this.focusSquare = this.player === "w" ? "e2" : "e7"
@@ -97,17 +94,7 @@ export default class extends Controller {
     this.orient()
     this.positionChanged()
     this.announce(`You are now playing ${COLORS[this.player]}.`)
-    this.maybeEngineMove()
-  }
-
-  setLevel({ target }) {
-    const level = Number(target.value)
-    if (LEVELS[level]) this.levelValue = level
-  }
-
-  retry() {
-    this.engineError = false
-    this.maybeEngineMove()
+    this.maybeOpponentMove()
   }
 
   promote({ params: { piece } }) {
@@ -273,42 +260,31 @@ export default class extends Controller {
     this.positionChanged()
     if (animate) this.animate(result)
     this.announce(`${by} played ${result.san}.${this.outcome ? ` ${this.outcome}` : ""}`)
-    this.maybeEngineMove()
+    this.maybeOpponentMove()
     return true
   }
 
-  maybeEngineMove() {
-    if (!this.outcome && !this.engineError && this.game.turn() !== this.player) this.engineMove()
+  // GameController hooks ------------------------------------------------------
+
+  get isOpponentTurn() {
+    return this.game.turn() !== this.player
   }
 
-  async engineMove() {
-    const id = ++this.searchId
-    this.thinking = true
-    this.render()
-
-    try {
-      this.engine ??= new Engine(this.engineUrlValue)
-      const level = LEVELS[this.levelValue] ?? LEVELS[3]
-      const [uci] = await Promise.all([this.engine.bestMove(this.game.fen(), level), wait(MIN_REPLY_MS)])
-      if (id !== this.searchId) return
-
-      this.thinking = false
-      const move = { from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] }
-      if (!this.applyMove(move, { animate: true, by: "Stockfish" })) throw new Error(`Illegal engine move: ${uci}`)
-    } catch (error) {
-      if (id !== this.searchId) return
-      console.error(error)
-      this.thinking = false
-      this.engineError = true
-      this.render()
-    }
+  get turnText() {
+    return this.game.inCheck() ? "Check! Your move." : "Your move."
   }
 
-  cancelSearch() {
-    this.searchId++
+  think() {
+    this.engine ??= new Engine(this.engineUrlValue)
+    return this.engine.bestMove(this.game.fen(), LEVELS[this.levelValue] ?? LEVELS[3])
+  }
+
+  playOpponentMove(uci) {
+    return this.applyMove({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] }, { animate: true, by: "Stockfish" })
+  }
+
+  stopThinking() {
     this.engine?.stop()
-    this.thinking = false
-    this.engineError = false
   }
 
   warmEngine() {
@@ -403,19 +379,6 @@ export default class extends Controller {
     this.renderStatus()
   }
 
-  renderStatus() {
-    let text, state
-    if (this.outcome) [text, state] = [this.outcome, "over"]
-    else if (this.engineError) [text, state] = ["Stockfish couldn't load.", "error"]
-    else if (this.thinking) [text, state] = ["Stockfish is thinking…", "thinking"]
-    else [text, state] = [this.game.inCheck() ? "Check! Your move." : "Your move.", "turn"]
-
-    if (this.statusTextTarget.textContent !== text) this.statusTextTarget.textContent = text
-    this.statusTarget.dataset.state = state
-    this.retryTarget.hidden = state !== "error"
-    this.undoTarget.disabled = !this.canUndo
-  }
-
   animate(move) {
     if (this.motion.matches) return
 
@@ -435,10 +398,6 @@ export default class extends Controller {
         { duration: MOVE_MS, easing: EASING }
       ).finished.then(reset, reset)
     }
-  }
-
-  announce(text) {
-    this.announcerTarget.textContent = text
   }
 
   // Geometry -----------------------------------------------------------------

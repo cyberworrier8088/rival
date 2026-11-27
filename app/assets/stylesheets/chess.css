@@ -1,5 +1,6 @@
 /* ==========================================================================
-   Chess card (pages/home/cards/_chess + chess_game_controller.js)
+   Chess board (pages/home/cards/_chess + chess_game_controller.js), shown
+   inside a game card (game_card.css).
    ========================================================================== */
 
 .chess {
@@ -11,75 +12,14 @@
   --chess-hint: rgb(17 17 17 / 0.22);
   --chess-check: 236 55 80; /* --color-accent as RGB channels */
 
-  container-type: inline-size;
-  flex: 1;
-}
-
-/* Layout: stacked when narrow, board beside the copy when there's room. */
-.chess__layout {
-  display: grid;
-  grid-template-areas:
-    "head"
-    "board"
-    "controls";
-  gap: var(--space-5);
-}
-
-.chess__layout > * { min-width: 0; }
-
-@container (min-width: 30rem) {
-  .chess__layout {
-    grid-template-columns: minmax(0, 1.5fr) minmax(12rem, 1fr);
-    grid-template-rows: auto 1fr;
-    grid-template-areas:
-      "board head"
-      "board controls";
-    column-gap: clamp(var(--space-5), 4cqi, var(--space-7));
-  }
-}
-
-/* Head ------------------------------------------------------------------- */
-
-.chess__head { grid-area: head; }
-
-.chess__title {
-  margin: 0 0 var(--space-3);
-  font-family: var(--font-display);
-  font-size: clamp(2.5rem, 2rem + 2vw, 3.75rem);
-  font-style: italic;
-  font-weight: 400;
-  letter-spacing: -0.01em;
-  line-height: 0.95;
-}
-
-.chess__description {
-  margin: 0;
-  font-size: var(--text-sm);
-  line-height: 1.6;
-  text-wrap: pretty;
-}
-
-.chess__description a {
-  text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
-}
-
-.chess__description a:hover { color: var(--color-accent); }
-
-/* Board ------------------------------------------------------------------ */
-
-.chess__board-wrap {
-  grid-area: board;
+  /* Rank labels | board, then file labels underneath. */
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  grid-template-rows: auto auto;
   column-gap: var(--space-2);
   row-gap: var(--space-1);
-  align-self: start;
-  width: 100%;
-  max-width: 32rem;
-  justify-self: center;
 }
+
+/* Board ------------------------------------------------------------------ */
 
 .chess__ranks,
 .chess__files {
@@ -101,8 +41,8 @@
   place-items: center;
 }
 
-.chess[data-player="b"] .chess__ranks { flex-direction: column-reverse; }
-.chess[data-player="b"] .chess__files { flex-direction: row-reverse; }
+.game-card[data-player="b"] .chess__ranks { flex-direction: column-reverse; }
+.game-card[data-player="b"] .chess__files { flex-direction: row-reverse; }
 
 .chess__area {
   position: relative;
@@ -201,8 +141,8 @@
 
 /* The player's own pieces can be picked up: grab cursor, and no scrolling
    when a drag starts on them (everywhere else the page still scrolls). */
-.chess[data-player="w"] .chess__board:not([data-locked]) .chess__square:has(> [data-piece^="w"]),
-.chess[data-player="b"] .chess__board:not([data-locked]) .chess__square:has(> [data-piece^="b"]) {
+.game-card[data-player="w"] .chess__board:not([data-locked]) .chess__square:has(> [data-piece^="w"]),
+.game-card[data-player="b"] .chess__board:not([data-locked]) .chess__square:has(> [data-piece^="b"]) {
   cursor: grab;
   touch-action: none;
 }
@@ -268,72 +208,4 @@
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
-}
-
-/* Controls ---------------------------------------------------------------- */
-
-.chess__controls {
-  grid-area: controls;
-  display: grid;
-  gap: var(--space-5);
-  align-content: start;
-}
-
-.chess__status {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: 2rem;
-  margin: 0;
-  font-size: var(--text-sm);
-  font-weight: 600;
-}
-
-.chess__status-dot {
-  flex: none;
-  width: 0.625rem;
-  height: 0.625rem;
-  border-radius: 50%;
-  background: var(--color-ink);
-}
-
-.chess__status[data-state="thinking"] .chess__status-dot {
-  background: var(--color-accent);
-  animation: chess-pulse 900ms ease-in-out infinite alternate;
-}
-
-.chess__status[data-state="over"] .chess__status-dot { background: var(--color-accent); }
-
-.chess__status[data-state="error"] { color: var(--color-accent); }
-.chess__status[data-state="error"] .chess__status-dot { background: var(--color-accent); }
-
-.chess__retry {
-  padding: 0;
-  border: 0;
-  background: none;
-  font-size: inherit;
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
-
-@keyframes chess-pulse {
-  from { opacity: 0.25; scale: 0.8; }
-}
-
-.chess__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-
-.chess__actions .btn { flex: 1 0 auto; }
-
-.chess__actions .btn:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-  transform: none;
-  box-shadow: none;
 }

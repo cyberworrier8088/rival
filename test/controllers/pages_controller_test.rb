@@ -35,10 +35,31 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
       assert_select "[data-square]", count: 64
       assert_select "[data-square][tabindex='0']", count: 1
       assert_select ".chess__square .chess__piece:not([data-piece=''])", count: 32
-      assert_select "input[type=radio][name=chess-difficulty]", count: 5
-      assert_select "input[type=radio][name=chess-difficulty][checked]", count: 1
+      assert_select "input[type=radio][name=chess-game-difficulty]", count: 5
+      assert_select "input[type=radio][name=chess-game-difficulty][checked]", count: 1
       assert_select "[aria-live=polite]"
     end
+  end
+
+  test "connect 4 card renders the board and controls" do
+    get root_path
+
+    assert_select "#hero-deck-panel-connect-4 [data-controller=connect-four-game]" do
+      assert_select "[data-connect-four-game-target=cell]", count: ConnectFourHelper::COLUMNS * ConnectFourHelper::ROWS
+      assert_select "[data-connect-four-game-target=column]", count: ConnectFourHelper::COLUMNS
+      assert_select "[data-connect-four-game-target=column][tabindex='0']", count: 1
+      assert_select "input[type=radio][name=connect-four-game-difficulty]", count: 5
+      assert_select "[data-connect-four-game-target=undo][disabled]"
+      assert_select "[aria-live=polite]"
+    end
+  end
+
+  test "game cards share the layout" do
+    get root_path
+
+    assert_select ".game-card", count: 2
+    assert_select ".game-card .game-card__title", text: "Chess"
+    assert_select ".game-card .game-card__title", text: "Connect 4"
   end
 
   test "the Stockfish engine is served from public/" do

@@ -1,0 +1,50 @@
+<%# locals: (card:) -%>
+<% description = capture do %>
+  Line up four before the computer does! Uses <a href="https://en.wikipedia.org/wiki/Minimax" target="_blank" rel="noopener">minimax</a> to play (near) perfectly at higher difficulties.
+<% end %>
+
+<%= render layout: "shared/game_card",
+           locals: { controller: "connect-four-game", title: card.label, description:, data: { human: 1 } } do %>
+  <div class="c4">
+    <div class="c4__preview" aria-hidden="true">
+      <span class="c4__disc c4__preview-disc" data-connect-four-game-target="preview" hidden></span>
+    </div>
+
+    <div class="c4__board" data-connect-four-game-target="board">
+      <div class="c4__grid" aria-hidden="true">
+        <% (ConnectFourHelper::ROWS - 1).downto(0) do |row| %>
+          <% ConnectFourHelper::COLUMNS.times do |column| %>
+            <div class="c4__cell" data-cell="<%= row * ConnectFourHelper::COLUMNS + column %>" data-connect-four-game-target="cell">
+              <span class="c4__disc" data-player=""></span>
+            </div>
+          <% end %>
+        <% end %>
+      </div>
+
+      <div class="c4__columns"
+           role="group"
+           aria-label="Connect 4 board: choose a column"
+           data-action="keydown->connect-four-game#navigate pointerleave->connect-four-game#unhover focusout->connect-four-game#unhover">
+        <% ConnectFourHelper::COLUMNS.times do |column| %>
+          <button type="button"
+                  class="c4__column"
+                  aria-label="Column <%= column + 1 %>: empty. <%= ConnectFourHelper::ROWS %> spaces left."
+                  tabindex="<%= column == 3 ? 0 : -1 %>"
+                  data-connect-four-game-target="column"
+                  data-connect-four-game-column-param="<%= column %>"
+                  data-action="connect-four-game#drop pointerenter->connect-four-game#hover focus->connect-four-game#hover"></button>
+        <% end %>
+      </div>
+    </div>
+
+    <%# Visual key only; column labels tell screen readers which discs are yours. %>
+    <p class="c4__legend" aria-hidden="true">
+      <% { 1 => "You", 2 => "Computer" }.each do |player, name| %>
+        <span class="c4__legend-item">
+          <span class="c4__disc" data-player="<%= player %>"></span>
+          <span data-connect-four-game-target="legend" data-player="<%= player %>"><%= name %></span>
+        </span>
+      <% end %>
+    </p>
+  </div>
+<% end %>
