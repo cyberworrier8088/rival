@@ -1,0 +1,172 @@
+/* ==========================================================================
+   Section heading (shared/_section_heading)
+   ========================================================================== */
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  gap: clamp(var(--space-4), 3vw, var(--space-6));
+  margin-bottom: clamp(var(--space-6), 4vw, var(--space-7));
+}
+
+.section-heading__title {
+  flex: none;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 1.75rem + 3vw, 4.25rem);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.section-heading__rule {
+  flex: 1;
+  height: var(--border-width);
+  background: var(--color-ink);
+}
+
+/* ==========================================================================
+   How it works (pages/home/_how_it_works)
+   ========================================================================== */
+
+.how-it-works {
+  padding-block: var(--space-7) var(--space-8);
+  scroll-margin-top: var(--space-4);
+}
+
+.steps {
+  --step-offset: 8px; /* Paper stacked behind each card. */
+  --step-gap: clamp(var(--space-7), 5vw, var(--space-8));
+
+  display: grid;
+  gap: var(--step-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* In a row, the cards share their image and text rows (subgrid) so the
+   titles line up even though the pictures differ slightly in shape. */
+@media (min-width: 960px) {
+  .steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: auto auto;
+    row-gap: 0;
+  }
+
+  .steps__item,
+  .step {
+    display: grid;
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+  }
+
+  .step__image { align-self: center; }
+}
+
+.steps__item {
+  position: relative;
+  /* Room for the stacked paper so it never touches the next item. */
+  padding: 0 var(--step-offset) var(--step-offset) 0;
+}
+
+/* Arrow to the next step: down the page when stacked, across when in a row. */
+.steps__item:not(:last-child)::after {
+  content: "↓";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  translate: -50% calc((var(--step-gap) - 1lh) / 2);
+  font-size: 1.75rem;
+  line-height: 1;
+}
+
+@media (min-width: 960px) {
+  .steps__item:not(:last-child)::after {
+    content: "→";
+    top: 50%;
+    left: 100%;
+    translate: calc((var(--step-gap) - 1ch) / 2) -50%;
+  }
+}
+
+/* Card ---------------------------------------------------------------------- */
+
+.step {
+  position: relative;
+  display: grid;
+  gap: var(--space-5);
+  height: 100%;
+  padding: clamp(var(--space-4), 2.5vw, var(--space-6));
+  border: var(--border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.step::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: var(--border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  translate: var(--step-offset) var(--step-offset);
+}
+
+.steps__item { isolation: isolate; }
+
+.step__image {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.step__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-display);
+  font-size: clamp(1.875rem, 1.5rem + 1.2vw, 2.375rem);
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.05;
+}
+
+.step__number {
+  flex: none;
+  padding: 0.25em 0.6em;
+  border: var(--border);
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-style: normal;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.step__body {
+  margin: 0;
+  font-size: var(--text-md);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.step__body a {
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.step__body a:hover { color: var(--color-accent); }
+
+/* Wide single-column cards (tablets): picture beside the text. A media query
+   rather than a container query: containment would stop the desktop subgrid. */
+@media (min-width: 600px) and (max-width: 959px) {
+  .step {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    align-items: center;
+  }
+}

@@ -84,6 +84,19 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "how it works lists the three steps in order" do
+    get root_path
+
+    assert_select "section#how-it-works[aria-labelledby=how-it-works-title]" do
+      assert_select "h2#how-it-works-title", text: "How it works"
+      assert_select "ol.steps > li", count: 3
+      assert_select ".step__title", text: /Pick a game/
+      assert_select ".step__number", text: "03"
+      assert_select "img.step__image[loading=lazy][alt]", count: 3
+      assert_select ".step__body a", text: "shop"
+    end
+  end
+
   test "there is no snake card" do
     get root_path
 

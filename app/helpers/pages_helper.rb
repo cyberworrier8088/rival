@@ -10,4 +10,21 @@ module PagesHelper
   ].freeze
 
   def hero_cards = HERO_CARDS
+
+  # "How it works" steps. `body` may contain links (it's HTML-safe); the
+  # images already include their own black frame.
+  def how_it_works_steps
+    [
+      { title: "Pick a game", image: "home/pick-a-game.png", size: [ 774, 478 ],
+        alt: "A chess position from a game in progress",
+        body: "You can choose literally any type of game (or even make your own)!" },
+      { title: "Code a bot", image: "home/code-a-bot.png", size: [ 846, 474 ],
+        alt: "A short Python function that picks the highest-scoring legal move",
+        body: "Beginners are welcome and encouraged! You can start with easier games." },
+      { title: "Get prizes", image: "home/get-prizes.png", size: [ 792, 474 ],
+        alt: "Prizes: a laptop, an iPad, a Raspberry Pi and Cloudflare credits",
+        body: safe_join([ "You can get laptops, iPads, Raspberry Pis, grant cards, etc. from the ",
+                          link_to("shop", shop_url), "!" ]) }
+    ]
+  end
 end

@@ -1,0 +1,23 @@
+<section class="how-it-works" id="how-it-works" aria-labelledby="how-it-works-title">
+  <div class="container">
+    <%= render "shared/section_heading", title: "How it works", id: "how-it-works-title" %>
+
+    <ol class="steps">
+      <% how_it_works_steps.each_with_index do |step, index| %>
+        <li class="steps__item">
+          <article class="step">
+            <%= image_tag step[:image], alt: step[:alt], class: "step__image",
+                          width: step[:size][0], height: step[:size][1], loading: "lazy", decoding: "async" %>
+            <div class="step__text">
+              <h3 class="step__title">
+                <span class="step__number"><%= format("%02d", index + 1) %></span>
+                <%= step[:title] %>
+              </h3>
+              <p class="step__body"><%= step[:body] %></p>
+            </div>
+          </article>
+        </li>
+      <% end %>
+    </ol>
+  </div>
+</section>

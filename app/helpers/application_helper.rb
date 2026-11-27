@@ -13,12 +13,14 @@ module ApplicationHelper
     { handle: "shr", url: nil }
   ].freeze
 
-  # TODO: point at the real auth flow once it exists.
+  # TODO: point at the real auth flow and shop once they exist.
   SIGN_IN_URL = "#".freeze
+  SHOP_URL = "#".freeze
 
   def site_nav = SITE_NAV
   def credits = CREDITS
   def sign_in_url = SIGN_IN_URL
+  def shop_url = SHOP_URL
 
   # Renders "@handle", linked when a URL is configured.
   def credit_handle(credit)
