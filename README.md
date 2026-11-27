@@ -1,0 +1,2 @@
+# rival
+rival.hackclub.com!
