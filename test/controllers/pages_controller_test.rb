@@ -71,11 +71,31 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "wordle card renders the board, word form and word list URL" do
+    get root_path
+
+    assert_select "#hero-deck-panel-wordle [data-controller=wordle-game]" do |card|
+      assert_match %r{\A/assets/wordle_words-\h+\.txt\z}, card.first["data-wordle-game-words-url-value"]
+      assert_select "[data-wordle-game-target=row]", count: WordleHelper::MAX_GUESSES
+      assert_select "[data-wordle-game-target=row] .wordle__tile", count: WordleHelper::MAX_GUESSES * WordleHelper::WORD_LENGTH
+      assert_select "form[novalidate] input#wordle-secret[maxlength='5'][autocomplete=off]"
+      assert_select "label[for=wordle-secret]"
+      assert_select "button[type=submit]", text: "Let the bot guess"
+    end
+  end
+
+  test "there is no snake card" do
+    get root_path
+
+    assert_select "#hero-deck-tab-snake", count: 0
+    assert_select "#hero-deck-panel-snake", count: 0
+  end
+
   test "game cards share the layout" do
     get root_path
 
-    assert_select ".game-card", count: 3
-    [ "Chess", "Connect 4", "2048" ].each { |title| assert_select ".game-card__title", text: title }
+    assert_select ".game-card", count: 4
+    [ "Chess", "Connect 4", "2048", "Wordle" ].each { |title| assert_select ".game-card__title", text: title }
     assert_select ".game-card input[name$=difficulty]", count: 10 # Chess and Connect 4
   end
 

@@ -23,7 +23,7 @@
 
 @container (min-width: 30rem) {
   .game-card__layout {
-    grid-template-columns: minmax(0, 1.5fr) minmax(12rem, 1fr);
+    grid-template-columns: minmax(0, 1.5fr) minmax(min(12rem, 100%), 1fr);
     grid-template-rows: auto 1fr;
     grid-template-areas:
       "board head"
@@ -82,7 +82,7 @@
 .game-card__status {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--space-2);
   min-height: 2rem;
   margin: 0;
@@ -90,10 +90,17 @@
   font-weight: 600;
 }
 
+/* Long messages wrap beside the dot rather than under it. */
+.game-card__status > span:not(.game-card__status-dot) {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
 .game-card__status-dot {
   flex: none;
   width: 0.625rem;
   height: 0.625rem;
+  margin-top: calc((1lh - 0.625rem) / 2); /* Centred on the first line. */
   border-radius: 50%;
   background: var(--color-ink);
 }

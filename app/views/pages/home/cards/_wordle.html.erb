@@ -1,0 +1,55 @@
+<%# locals: (card:) -%>
+<% description = capture do %>
+  The famous one! Try to stump it.
+<% end %>
+
+<% controls = capture do %>
+  <form class="wordle-form" novalidate data-wordle-game-target="form" data-action="submit->wordle-game#start">
+    <label class="wordle-form__label" for="wordle-secret">Your secret word</label>
+    <div class="wordle-form__field">
+      <input id="wordle-secret"
+             class="wordle-form__input"
+             type="text"
+             name="secret"
+             maxlength="<%= WordleHelper::WORD_LENGTH %>"
+             autocomplete="off"
+             autocorrect="off"
+             autocapitalize="off"
+             spellcheck="false"
+             enterkeyhint="go"
+             placeholder="crane"
+             aria-describedby="wordle-hint"
+             data-wordle-game-target="input"
+             data-action="input->wordle-game#tidy focus->wordle-game#warm">
+      <button type="button" class="btn btn--sm" data-action="wordle-game#surprise">Surprise me</button>
+    </div>
+    <p id="wordle-hint" class="wordle-form__hint" data-wordle-game-target="hint">Five letters. Only you can see it.</p>
+    <button type="submit" class="btn btn--primary">Let the bot guess</button>
+  </form>
+
+  <p class="game-card__status" data-wordle-game-target="status" data-state="idle">
+    <span class="game-card__status-dot" aria-hidden="true"></span>
+    <span data-wordle-game-target="statusText">Waiting for your word.</span>
+  </p>
+<% end %>
+
+<%= render layout: "shared/game_card",
+           locals: { controller: "wordle-game", title: card.label, description:, controls:,
+                     data: { "wordle-game-words-url-value": wordle_words_url } } do %>
+  <div class="wordle">
+    <div class="wordle__board" role="img" aria-label="The bot's guesses will appear here." data-wordle-game-target="board">
+      <% WordleHelper::MAX_GUESSES.times do %>
+        <div class="wordle__row" data-wordle-game-target="row">
+          <% WordleHelper::WORD_LENGTH.times do %><span class="wordle__tile" data-state="empty"></span><% end %>
+          <span class="wordle__left"></span>
+        </div>
+      <% end %>
+    </div>
+
+    <p class="wordle__legend" aria-hidden="true">
+      <% { "correct" => "Right spot", "present" => "Wrong spot", "absent" => "Not in word" }.each do |state, label| %>
+        <span class="wordle__legend-item"><span class="wordle__tile" data-state="<%= state %>"></span><%= label %></span>
+      <% end %>
+    </p>
+  </div>
+<% end %>
