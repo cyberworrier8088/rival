@@ -3,14 +3,13 @@ module ApplicationHelper
   # home page so they work from any page.
   SITE_NAV = [
     { label: "How it works", anchor: "how-it-works" },
-    { label: "Examples", anchor: "examples" },
     { label: "FAQ", anchor: "faq" }
   ].freeze
 
   # People credited in the header. Add a `url:` to turn a handle into a link.
   CREDITS = [
-    { handle: "cskartikey", url: nil },
-    { handle: "shr", url: nil }
+    { handle: "shr", url: "https://hackclub.enterprise.slack.com/team/U078F3Q2007" },
+    { handle: "cskartikey", url: "https://hackclub.enterprise.slack.com/team/U05F4B48GBF" }
   ].freeze
 
   # TODO: point at the real auth flow and shop once they exist.

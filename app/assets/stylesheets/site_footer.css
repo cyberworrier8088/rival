@@ -3,16 +3,16 @@
    ========================================================================== */
 
 .site-footer {
-  padding-block: var(--space-7) var(--space-6);
+  padding-block: var(--section-gap) var(--space-6);
   overflow-x: clip;
 }
 
 /* "Your move." beside the artwork, which sits on the rule below them. */
 .site-footer__top {
   display: grid;
-  gap: var(--space-6);
+  gap: var(--space-4); /* Stacked: keep the artwork close to the button. */
   align-items: end;
-  border-bottom: 1px solid var(--color-rule);
+  border-bottom: 3px solid black;
 }
 
 @media (min-width: 900px) {
@@ -44,8 +44,9 @@
   display: block;
   width: 100%;
   height: auto;
-  /* Its baseline overlaps the rule, so the board appears to rest on it. */
-  margin-bottom: -1px;
+  /* Overlaps the 3px rule exactly, so the artwork's own baseline and the rule
+     read as one seamless line. Keep in sync with .site-footer__top's border. */
+  margin-bottom: -3px;
 }
 
 /* Credits and links ------------------------------------------------------------ */
@@ -62,6 +63,14 @@
     gap: var(--space-7);
     align-items: start;
   }
+
+  .site-footer__bottom .site-footer__links {
+    justify-content: flex-end;
+    column-gap: clamp(var(--space-5), 3vw, var(--space-7));
+  }
+
+  /* Line the link text up with the first line of the credits. */
+  .site-footer__links .site-footer__link { min-height: 0; }
 }
 
 .site-footer__about {
@@ -86,17 +95,22 @@
   font-style: normal;
 }
 
+/* Spread edge to edge when stacked; packed to the right beside the credits. */
 .site-footer__links {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2) clamp(var(--space-5), 3vw, var(--space-7));
+  justify-content: space-between;
+  gap: 0 var(--space-2);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .site-footer__link {
-  font-size: var(--text-sm);
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem; /* Comfortable tap target. */
+  font-size: clamp(0.75rem, 0.55rem + 0.9vw, var(--text-sm));
   font-weight: 700;
   letter-spacing: 0.04em;
   text-decoration: none;
@@ -118,4 +132,23 @@
   font-style: italic;
   font-weight: 400;
   letter-spacing: 0.03em;
+}
+
+/* Very narrow phones: one row won't fit, so use an even three-column grid
+   rather than leaving a single link on its own line. */
+@media (max-width: 359px) {
+  .site-footer__links {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    justify-content: space-between;
+  }
+}
+
+/* Stacked: centre the credits, as the hero is centred. */
+@media (max-width: 899px) {
+  .site-footer__about {
+    margin-inline: auto;
+    text-align: center;
+    text-wrap: balance;
+  }
 }

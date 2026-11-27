@@ -73,7 +73,11 @@
     border-top: 1px dashed var(--color-rule);
   }
 
-  .site-header__links { gap: var(--space-5); }
+  /* Centred under the rule, in line with the centred hero below. */
+  .site-header__links {
+    justify-content: center;
+    gap: var(--space-6);
+  }
 
   .site-header__link { font-size: var(--text-sm); }
 }

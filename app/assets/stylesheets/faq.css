@@ -3,7 +3,7 @@
    ========================================================================== */
 
 .faq {
-  padding-block: var(--space-7) var(--space-9);
+  padding-block: var(--section-gap) 0;
   scroll-margin-top: var(--space-4);
 }
 
@@ -25,29 +25,27 @@
   }
 }
 
-/* Stacked (below 960px): the intro and the Slack prompt share one full-width
-   band above the questions instead of a narrow column. */
+/* Stacked (below 960px): questions come straight after the heading, and the
+   Slack prompt closes the list. The intro line only restates the heading, so
+   it's left out here to keep the top uncluttered. */
 @media (max-width: 959px) {
   .faq__aside {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-4) var(--space-6);
+    order: 1;
+    padding: var(--space-4) var(--space-5);
+    border: 2px dashed var(--color-rule);
+    border-radius: var(--radius-md);
   }
 
-  .faq__aside .faq__lede {
-    flex: 1 1 22rem;
-    max-width: 48ch;
-    margin: 0;
-  }
+  .faq__aside .faq__lede { display: none; }
+
+  .faq__help { justify-content: space-between; }
 }
 
 .faq__lede {
   max-width: 28ch;
-  margin: 0 0 var(--space-5);
+  margin: 0;
   font-size: var(--text-xl);
-  line-height: 1.5;
+  line-height: 1.6;
   text-wrap: pretty;
 }
 
@@ -59,6 +57,14 @@
   margin: 0;
   color: var(--color-muted);
   font-size: var(--text-sm);
+}
+
+/* Side column (desktop): intro, a dashed divider, then the Slack prompt. */
+@media (min-width: 960px) {
+  .faq__aside {
+    display: grid;
+    gap: var(--space-6);
+  }
 }
 
 /* Items --------------------------------------------------------------------- */
@@ -159,6 +165,8 @@
 /* Answer -------------------------------------------------------------------- */
 
 .faq-item__answer {
+  /* Sit closer to the question (its row keeps full padding when closed). */
+  margin-top: calc(-1 * var(--space-2));
   padding: 0 var(--space-5) var(--space-5) calc(var(--space-5) + 3.25rem);
 }
 

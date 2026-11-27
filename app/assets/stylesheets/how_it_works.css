@@ -33,7 +33,7 @@
    ========================================================================== */
 
 .how-it-works {
-  padding-block: var(--space-7) var(--space-8);
+  padding-block: var(--section-gap) 0;
   scroll-margin-top: var(--space-4);
 }
 
@@ -82,6 +82,9 @@
   translate: -50% calc((var(--step-gap) - 1lh) / 2);
   font-size: 1.75rem;
   line-height: 1;
+  --step-nudge-x: 0px;
+  --step-nudge-y: 5px;
+  transition: transform 220ms var(--ease-out);
 }
 
 @media (min-width: 960px) {
@@ -90,12 +93,17 @@
     top: 50%;
     left: 100%;
     translate: calc((var(--step-gap) - 1ch) / 2) -50%;
+    --step-nudge-x: 5px;
+    --step-nudge-y: 0px;
   }
 }
 
 /* Card ---------------------------------------------------------------------- */
 
 .step {
+  --step-lift: 0px; /* How far the card is "picked up" (see hover below). */
+  --step-tilt: 0deg;
+
   position: relative;
   display: grid;
   gap: var(--space-5);
@@ -104,17 +112,47 @@
   border: var(--border);
   border-radius: var(--radius-md);
   background: var(--color-surface);
+  translate: calc(-1 * var(--step-lift)) calc(-1 * var(--step-lift));
+  transition: translate 220ms var(--ease-out);
+  cursor: pointer;
 }
 
-.step::before {
+/* The sheet behind the card belongs to the list item, not the card: the card
+   is a stacking context (it's translated), so a sheet inside it would paint
+   over its background. Here it simply stays put while the card lifts, and the
+   stack visibly deepens. */
+.steps__item::before {
   content: "";
   position: absolute;
-  inset: 0;
+  inset: var(--step-offset) 0 0 var(--step-offset);
   z-index: -1;
   border: var(--border);
   border-radius: var(--radius-md);
   background: var(--color-surface);
-  translate: var(--step-offset) var(--step-offset);
+}
+
+/* Hover (and keyboard focus inside a card): pick the card up, tilt its picture
+   a little (alternating direction along the row), fill in its number and nudge
+   the arrow to the next step. Not on touch screens, where hover sticks. */
+@media (hover: hover) {
+  .steps__item:nth-child(odd) .step { --step-tilt-hover: -1.5deg; }
+  .steps__item:nth-child(even) .step { --step-tilt-hover: 1.5deg; }
+
+  .step:hover,
+  .step:focus-within {
+    --step-lift: 6px;
+    --step-tilt: var(--step-tilt-hover);
+  }
+
+  .step:hover .step__number,
+  .step:focus-within .step__number {
+    background: var(--color-ink);
+    color: var(--color-surface);
+  }
+
+  .steps__item:has(.step:hover, .step:focus-within)::after {
+    transform: translate(var(--step-nudge-x), var(--step-nudge-y));
+  }
 }
 
 .steps__item { isolation: isolate; }
@@ -123,6 +161,8 @@
   display: block;
   width: 100%;
   height: auto;
+  rotate: var(--step-tilt);
+  transition: rotate 260ms var(--ease-out);
 }
 
 .step__title {
@@ -139,6 +179,7 @@
 }
 
 .step__number {
+  transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
   flex: none;
   padding: 0.25em 0.6em;
   border: var(--border);
@@ -154,7 +195,6 @@
   margin: 0;
   font-size: var(--text-md);
   line-height: 1.6;
-  text-wrap: pretty;
 }
 
 .step__body a {

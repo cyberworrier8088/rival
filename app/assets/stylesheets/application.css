@@ -68,6 +68,9 @@
   --shadow-hard: 4px 4px 0 var(--color-ink);
 
   /* Layout */
+  /* Space between page sections. Each section (and the footer) adds it above
+     itself and nothing below, so every gap comes from this one value. */
+  --section-gap: clamp(4.5rem, 3.5rem + 2.5vw, 6rem);
   --container: 80rem;
   --gutter: clamp(1rem, 4vw, 3rem);
 

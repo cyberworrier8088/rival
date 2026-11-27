@@ -4,7 +4,7 @@
 
 .hero {
   position: relative;
-  padding-block: var(--space-6);
+  padding-block: var(--space-6) 0;
   overflow-x: clip; /* Cards dealt off the deck must never cause sideways scroll. */
 }
 
@@ -15,7 +15,7 @@
 }
 
 @media (min-width: 1200px) {
-  .hero { padding-block: var(--space-7); }
+  .hero { padding-block: var(--space-7) 0; }
 
   .hero__inner {
     grid-template-columns: minmax(0, 3fr) minmax(0, 5fr);
@@ -75,10 +75,10 @@
   margin: var(--space-5) 0 0;
   font-size: var(--text-xl);
   font-weight: 700;
-  letter-spacing: var(--tracking-wide);
+  /* A little tighter than --tracking-wide so the line fits beside the deck. */
+  letter-spacing: 0.09em;
   line-height: 1.35;
   text-transform: uppercase;
-  text-wrap: balance;
 }
 
 /* Short rule under the tagline. */
@@ -114,12 +114,22 @@
   }
 }
 
+/* Stacked (below 1200px): centre the intro above the deck. */
+@media (max-width: 1199px) {
+  .hero__intro {
+    align-items: center;
+    text-align: center;
+  }
+
+  .hero__tagline::after { margin-inline: auto; }
+  .hero__actions { justify-content: center; }
+}
+
 /* Divider + entrance ------------------------------------------------------ */
 
 .hero__divider {
-  margin: var(--space-7) 0 0;
+  margin: 0;
   border: 0;
-  border-top: 1px solid var(--color-rule);
 }
 
 @media (prefers-reduced-motion: no-preference) {
