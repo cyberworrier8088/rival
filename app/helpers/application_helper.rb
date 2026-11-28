@@ -22,7 +22,7 @@ module ApplicationHelper
     { label: "clubs", url: "https://hackclub.com/clubs" },
     { label: "hackatime", url: "https://hackatime.hackclub.com" },
     { label: "privacy", url: "https://hackclub.com/privacy-and-terms" },
-    { label: "fulfillment", url: "https://fulfillment.hackclub.com" }
+    { label: "fulfillment", url: "https://forms.hackclub.com/bounty" }
   ].freeze
 
   def footer_links = FOOTER_LINKS
