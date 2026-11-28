@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <%= render "layouts/head" %>
+  </head>
+
+  <%# The signed-in area: side nav beside the page, no site header or footer. %>
+  <body class="dashboard">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <%= render "shared/side_nav" %>
+    <main id="main" class="dashboard__main" tabindex="-1">
+      <%= yield %>
+    </main>
+  </body>
+</html>

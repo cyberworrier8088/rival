@@ -1,0 +1,17 @@
+<nav class="side-nav" aria-label="Main">
+  <ul class="side-nav__list">
+    <% side_nav_items.each do |item| %>
+      <% current = current_page?(item.path) %>
+      <li>
+        <%= link_to item.path, class: "side-nav__link", aria: { current: (current ? "page" : nil) } do %>
+          <%= image_tag item.icon, alt: "", class: "side-nav__icon", width: 40, height: 40 %>
+          <span class="side-nav__label"><%= item.label %></span>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+
+  <%= button_to logout_path, method: :delete, class: "btn btn--sm side-nav__leave", form_class: "side-nav__leave-form" do %>
+    Leave <span class="btn__icon btn__icon--nudge" aria-hidden="true">→</span>
+  <% end %>
+</nav>

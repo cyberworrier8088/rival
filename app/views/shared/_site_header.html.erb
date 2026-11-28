@@ -12,8 +12,12 @@
       </ul>
     </nav>
 
-    <%= link_to sign_in_url, class: "btn btn--sm site-header__action" do %>
-      Sign in <span class="btn__icon" aria-hidden="true">↗</span>
+    <%= link_to sign_in_url, class: "btn btn--sm site-header__action", data: { turbo: false } do %>
+      <% if signed_in? %>
+        Projects <span class="btn__icon btn__icon--nudge" aria-hidden="true">→</span>
+      <% else %>
+        Sign in <span class="btn__icon" aria-hidden="true">↗</span>
+      <% end %>
     <% end %>
   </div>
 </header>

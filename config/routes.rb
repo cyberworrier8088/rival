@@ -11,4 +11,15 @@ Rails.application.routes.draw do
 
   # Defines the root path route ("/")
   root "pages#home"
+
+  # Hack Club Auth sign-in.
+  # Sign in with Hack Club Auth.
+  get "auth/login" => "auth#login", as: :login
+  get "auth/callback" => "auth#callback", as: :auth_callback
+  delete "auth/logout" => "auth#logout", as: :logout
+
+  # Signed-in area (layouts/dashboard).
+  get "projects" => "projects#index", as: :projects
+  get "shop" => "shop#index", as: :shop
+  get "admin" => "admin#index", as: :admin
 end

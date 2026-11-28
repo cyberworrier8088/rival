@@ -1,0 +1,11 @@
+<% content_for :title, "Sign-in failed · Rival" %>
+
+<section class="auth-failure" aria-labelledby="auth-failure-title">
+  <div class="container auth-failure__inner">
+    <h1 class="auth-failure__title" id="auth-failure-title">Hmm.</h1>
+    <p class="auth-failure__message" role="alert"><%= @message %></p>
+    <%= link_to login_path, class: "btn btn--primary", data: { turbo: false } do %>
+      Try again <span class="btn__icon btn__icon--nudge" aria-hidden="true">→</span>
+    <% end %>
+  </div>
+</section>

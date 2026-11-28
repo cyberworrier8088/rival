@@ -13,3 +13,21 @@ module ActiveSupport
     # Add more helper methods to be used by all tests here...
   end
 end
+
+module SignInHelper
+  # Signs in through the real login + callback, with Hack Club Auth's answer
+  # replaced by `claims`.
+  def sign_in_as(sub: "ident!fiona", given_name: "Fiona", **claims)
+    original = HackClubAuth.method(:sign_in)
+    HackClubAuth.define_singleton_method(:sign_in) { |_code| { "sub" => sub, "given_name" => given_name, **claims.stringify_keys } }
+
+    ENV["HACKCLUB_CLIENT_ID"] ||= "test-client"
+    get login_path
+    state = Rack::Utils.parse_query(URI.parse(response.location).query)["state"]
+    get auth_callback_path, params: { code: "c", state: state }
+  ensure
+    HackClubAuth.define_singleton_method(:sign_in, original)
+  end
+end
+
+ActionDispatch::IntegrationTest.include SignInHelper

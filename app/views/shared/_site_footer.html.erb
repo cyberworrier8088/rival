@@ -3,7 +3,7 @@
     <div class="site-footer__top">
       <div class="site-footer__cta">
         <h2 class="site-footer__title">Your move.</h2>
-        <%= link_to sign_in_url, class: "btn btn--primary btn--display" do %>
+        <%= link_to sign_in_url, class: "btn btn--primary btn--display", data: { turbo: false } do %>
           Start playing <span class="btn__icon btn__icon--nudge" aria-hidden="true">→</span>
         <% end %>
       </div>

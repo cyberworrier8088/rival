@@ -12,8 +12,7 @@ module ApplicationHelper
     { handle: "cskartikey", url: "https://hackclub.enterprise.slack.com/team/U05F4B48GBF" }
   ].freeze
 
-  # TODO: point at the real auth flow and shop once they exist.
-  SIGN_IN_URL = "#".freeze
+  # TODO: point at the real shop once it exists.
   SHOP_URL = "#".freeze
 
   # Hack Club links in the site footer.
@@ -28,7 +27,8 @@ module ApplicationHelper
   def footer_links = FOOTER_LINKS
   def site_nav = SITE_NAV
   def credits = CREDITS
-  def sign_in_url = SIGN_IN_URL
+  # Where the "Sign in" / "Start building" buttons go.
+  def sign_in_url = signed_in? ? projects_path : login_path
   def shop_url = SHOP_URL
 
   # Renders "@handle", linked when a URL is configured.

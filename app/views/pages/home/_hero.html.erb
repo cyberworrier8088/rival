@@ -15,7 +15,7 @@
         <p class="hero__lede">Make bots to play games, get free prizes. Rinse and repeat!</p>
 
         <div class="hero__actions">
-          <%= link_to root_path(anchor: "how-it-works"), class: "btn btn--primary btn--lg" do %>
+          <%= link_to sign_in_url, class: "btn btn--primary btn--lg", data: { turbo: false } do %>
             Start building <span class="btn__icon btn__icon--nudge" aria-hidden="true">→</span>
           <% end %>
         </div>

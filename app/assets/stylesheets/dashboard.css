@@ -1,0 +1,150 @@
+/* ==========================================================================
+   Signed-in area (layouts/dashboard): side nav + page.
+   ========================================================================== */
+
+.dashboard {
+  --side-nav-width: 6.75rem;
+  --side-nav-inset: var(--space-5);
+
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  align-content: start;
+}
+
+.dashboard__main {
+  padding: calc(var(--side-nav-inset) + var(--space-2)) var(--gutter) var(--space-8);
+}
+
+.dashboard__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.75rem, 2rem + 2.5vw, 4rem);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  -webkit-text-stroke: var(--display-stroke) currentColor;
+  overflow-wrap: anywhere;
+}
+
+/* Side nav --------------------------------------------------------------- */
+
+/* A card with a second sheet tucked behind it and a dotted shadow beyond. */
+.side-nav {
+  --sheet-offset: 6px;
+  --dots-offset: 13px;
+
+  position: sticky;
+  top: var(--side-nav-inset);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-6);
+  width: var(--side-nav-width);
+  height: calc(100svh - 2 * var(--side-nav-inset) - var(--dots-offset));
+  min-height: 22rem;
+  margin: var(--side-nav-inset) 0 0 var(--side-nav-inset);
+  padding: var(--space-5) var(--space-2) var(--space-4);
+  border: var(--border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  /* The second sheet: a paper-coloured copy with its own outline. */
+  box-shadow:
+    var(--sheet-offset) var(--sheet-offset) 0 0 var(--color-surface),
+    var(--sheet-offset) var(--sheet-offset) 0 var(--border-width) var(--color-ink);
+}
+
+/* Dotted shadow: a strip just past the sheet's right and bottom edges. */
+.side-nav::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: calc(var(--border-width) * -1);
+  translate: var(--dots-offset) var(--dots-offset);
+  border-radius: calc(var(--radius-md) + 2px);
+  background: radial-gradient(var(--color-rule) 0.8px, transparent 1.2px) 0 0 / 3px 3px;
+  mask:
+    linear-gradient(to left, #000 5px, transparent 5px),
+    linear-gradient(to top, #000 5px, transparent 5px);
+  pointer-events: none;
+}
+
+.side-nav__list {
+  display: grid;
+  gap: var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.side-nav__link {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  padding-block: var(--space-1);
+  font-size: var(--text-sm);
+  text-decoration: none;
+  text-underline-offset: 5px;
+}
+
+.side-nav__icon {
+  width: 2.25rem;
+  height: 2.25rem;
+  object-fit: contain;
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.side-nav__link:hover .side-nav__icon { transform: translateY(-2px) rotate(-4deg); }
+
+.side-nav__link:hover .side-nav__label,
+.side-nav__link[aria-current="page"] .side-nav__label {
+  text-decoration-line: underline;
+}
+
+.side-nav__link[aria-current="page"] .side-nav__label { font-weight: 700; }
+
+.side-nav__leave-form {
+  display: flex;
+  justify-content: center;
+  margin: 0;
+}
+
+.side-nav__leave {
+  min-height: 34px;
+  padding-inline: var(--space-2);
+  border-radius: var(--radius-sm);
+}
+
+/* Phones: the nav becomes a bar across the top. -------------------------- */
+
+@media (max-width: 640px) {
+  .dashboard {
+    --side-nav-inset: var(--space-3);
+
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .side-nav {
+    --sheet-offset: 4px;
+    --dots-offset: 9px;
+
+    flex-direction: row;
+    align-items: center;
+    width: auto;
+    height: auto;
+    min-height: 0;
+    margin: var(--side-nav-inset) calc(var(--side-nav-inset) + var(--dots-offset)) 0 var(--side-nav-inset);
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .side-nav__list {
+    grid-auto-flow: column;
+    gap: var(--space-4);
+  }
+
+  .side-nav__link { font-size: var(--text-xs); gap: var(--space-1); }
+  .side-nav__icon { width: 1.75rem; height: 1.75rem; }
+
+  .dashboard__main { padding-top: var(--space-6); }
+}

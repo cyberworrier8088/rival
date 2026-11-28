@@ -1,0 +1,29 @@
+/* ==========================================================================
+   Sign-in failure (auth/failure)
+   ========================================================================== */
+
+.auth-failure { padding-block: var(--space-7) 0; }
+
+.auth-failure__inner {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-5);
+  max-width: 44rem;
+}
+
+.auth-failure__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.75rem, 2rem + 3vw, 4.5rem);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  -webkit-text-stroke: var(--display-stroke) currentColor;
+}
+
+.auth-failure__message {
+  margin: 0;
+  color: var(--color-ink-soft);
+  font-size: var(--text-lg);
+}
