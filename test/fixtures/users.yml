@@ -1,0 +1,15 @@
+fiona:
+  hca_id: ident!fiona
+  email: fiona@example.com
+  email_verified: true
+  first_name: Fiona
+  last_name: Hackworth
+  verification_status: verified
+  ysws_eligible: true
+  last_signed_in_at: <%= 1.day.ago.to_fs(:db) %>
+
+boss:
+  hca_id: ident!boss
+  email: boss@example.com
+  first_name: Orpheus
+  granted_roles: ["admin"]

@@ -1,23 +1,64 @@
-# The signed-in person, built from the Hack Club Auth ID token claims kept in
-# the (encrypted) session cookie. Not a database record.
-class User < Data.define(:claims)
-  # Claims worth keeping; see the OIDC guide in github.com/hackclub/auth.
-  CLAIMS = %w[
-    sub name given_name family_name nickname email email_verified
-    verification_status ysws_eligible slack_id updated_at
-  ].freeze
+# Someone who has signed in with Hack Club Auth. Created on first sign in and
+# refreshed from the ID token claims on every sign in after that.
+class User < ApplicationRecord
+  ROLES = %w[ admin ].freeze
 
-  def self.from_session(hash)
-    new(claims: hash.freeze) if hash.is_a?(Hash) && hash["sub"].present?
+  # ID token claim => column.
+  CLAIM_ATTRIBUTES = {
+    "email" => :email,
+    "email_verified" => :email_verified,
+    "given_name" => :first_name,
+    "family_name" => :last_name,
+    "nickname" => :nickname,
+    "slack_id" => :slack_id,
+    "verification_status" => :verification_status,
+    "ysws_eligible" => :ysws_eligible
+  }.freeze
+
+  validates :hca_id, presence: true, uniqueness: true
+  validate :granted_roles_are_known
+
+  scope :admins, -> { where("granted_roles @> ARRAY[?]::varchar[]", "admin") }
+
+  # Finds or creates the user for verified ID token claims and records the
+  # sign in. Only claims that were sent overwrite stored values, so a
+  # narrower scope later never blanks out what we already have.
+  def self.sign_in_from_claims!(claims)
+    attempts = 0
+    begin
+      user = find_or_initialize_by(hca_id: claims.fetch("sub"))
+      user.assign_attributes(claims.slice(*CLAIM_ATTRIBUTES.keys).compact.transform_keys(CLAIM_ATTRIBUTES))
+      user.granted_roles |= [ "admin" ] if bootstrap_admin?(user.hca_id)
+      user.last_signed_in_at = Time.current
+      user.save!
+      user
+    rescue ActiveRecord::RecordNotUnique
+      # Two first sign ins raced on the unique index; the other one won.
+      retry if (attempts += 1) == 1
+      raise
+    end
   end
 
-  def id = claims["sub"]
-  def name = claims["name"].presence || claims["given_name"].presence || claims["email"]
-  def first_name = claims["given_name"].presence || name
+  # ADMIN_IDS (comma-separated Hack Club IDs) promotes people on sign in, so
+  # there's always a way to create the first admin.
+  def self.bootstrap_admin?(hca_id)
+    ENV.fetch("ADMIN_IDS", "").split(",").map(&:strip).include?(hca_id)
+  end
 
-  # Admins are listed by Hack Club ID (the `sub` claim, e.g. "ident!abc123")
-  # in ADMIN_IDS, comma separated.
-  def admin?
-    ENV.fetch("ADMIN_IDS", "").split(",").map(&:strip).include?(id)
+  def name = [ first_name, last_name ].compact_blank.join(" ").presence || nickname.presence || email
+  def greeting_name = first_name.presence || name
+
+  def role?(role) = granted_roles.include?(role.to_s)
+  def admin? = role?(:admin)
+
+  def grant_role!(role)
+    update!(granted_roles: granted_roles | [ role.to_s ])
+  end
+
+  private
+
+  def granted_roles_are_known
+    unknown = granted_roles - ROLES
+    errors.add(:granted_roles, "has unknown roles: #{unknown.join(", ")}") if unknown.any?
   end
 end

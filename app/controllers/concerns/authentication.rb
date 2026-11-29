@@ -10,12 +10,17 @@ module Authentication
 
   def current_user
     return @current_user if defined?(@current_user)
-    @current_user = User.from_session(session[:user])
+    @current_user = session[:user_id] && User.find_by(id: session[:user_id])
   end
 
   def signed_in? = current_user.present?
 
   def require_sign_in
     redirect_to login_path unless signed_in?
+  end
+
+  # Admin pages are hidden from everyone else, not just forbidden.
+  def require_admin
+    raise ActionController::RoutingError, "Not Found" unless current_user&.admin?
   end
 end

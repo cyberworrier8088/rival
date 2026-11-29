@@ -1,0 +1,8 @@
+<%# locals: (user:) -%>
+<% if user.granted_roles.any? %>
+  <% user.granted_roles.each do |role| %>
+    <span class="role-pill role-pill--<%= role %>"><%= role.humanize %></span>
+  <% end %>
+<% else %>
+  <span class="admin-muted">None</span>
+<% end %>

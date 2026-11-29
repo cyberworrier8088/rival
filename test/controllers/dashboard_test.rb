@@ -4,7 +4,7 @@ class DashboardTest < ActionDispatch::IntegrationTest
   teardown { ENV.delete("ADMIN_IDS") }
 
   test "every dashboard page needs sign in" do
-    [ projects_path, shop_path, admin_path ].each do |path|
+    [ projects_path, shop_path, admin_root_path ].each do |path|
       get path
       assert_redirected_to login_path, path
     end
@@ -34,24 +34,6 @@ class DashboardTest < ActionDispatch::IntegrationTest
       assert_select "img.side-nav__icon[alt='']", count: 2
       assert_select "form[action='#{logout_path}'] button", text: /Leave/
     end
-  end
-
-  test "admin is hidden from people who aren't admins" do
-    sign_in_as sub: "ident!someone"
-
-    get admin_path
-    assert_response :not_found
-    get projects_path
-    assert_select "a[href='#{admin_path}']", count: 0
-  end
-
-  test "admins see the admin page and its link" do
-    ENV["ADMIN_IDS"] = "ident!other, ident!boss"
-    sign_in_as sub: "ident!boss"
-
-    get admin_path
-    assert_response :success
-    assert_select "a.side-nav__link[aria-current=page][href='#{admin_path}']", text: /Admin/
   end
 
   test "the account page is gone" do

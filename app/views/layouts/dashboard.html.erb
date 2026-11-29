@@ -9,6 +9,9 @@
     <a class="skip-link" href="#main">Skip to content</a>
     <%= render "shared/side_nav" %>
     <main id="main" class="dashboard__main" tabindex="-1">
+      <% if notice.present? %>
+        <p class="dashboard__flash" role="status"><%= notice %></p>
+      <% end %>
       <%= yield %>
     </main>
   </body>

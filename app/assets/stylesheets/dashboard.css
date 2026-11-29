@@ -148,3 +148,16 @@
 
   .dashboard__main { padding-top: var(--space-6); }
 }
+
+/* Flash message ------------------------------------------------------------ */
+
+.dashboard__flash {
+  display: inline-block;
+  margin: 0 0 var(--space-5);
+  padding: var(--space-2) var(--space-4);
+  border: var(--border);
+  border-radius: var(--radius-sm);
+  background: #c9f2d0;
+  font-size: var(--text-sm);
+  font-weight: 700;
+}

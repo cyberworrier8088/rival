@@ -1,0 +1,12 @@
+<% content_for :title, "Admin · Rival" %>
+
+<h1 class="dashboard__title">Admin.</h1>
+
+<ul class="admin-links">
+  <li>
+    <%= link_to admin_users_path, class: "admin-link" do %>
+      <span class="admin-link__title">Users <span class="btn__icon btn__icon--nudge" aria-hidden="true">→</span></span>
+      <span class="admin-link__meta"><%= pluralize(@user_count, "person", plural: "people") %> signed up</span>
+    <% end %>
+  </li>
+</ul>

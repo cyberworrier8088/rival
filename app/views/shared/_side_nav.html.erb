@@ -1,7 +1,7 @@
 <nav class="side-nav" aria-label="Main">
   <ul class="side-nav__list">
     <% side_nav_items.each do |item| %>
-      <% current = current_page?(item.path) %>
+      <% current = side_nav_current?(item) %>
       <li>
         <%= link_to item.path, class: "side-nav__link", aria: { current: (current ? "page" : nil) } do %>
           <%= image_tag item.icon, alt: "", class: "side-nav__icon", width: 40, height: 40 %>

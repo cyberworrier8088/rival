@@ -21,10 +21,10 @@ class AuthController < ApplicationController
     end
     return failure("Hack Club Auth didn't send a code back.") if params[:code].blank?
 
-    claims = HackClubAuth.sign_in(params[:code].to_s)
+    user = User.sign_in_from_claims!(HackClubAuth.sign_in(params[:code].to_s))
 
     reset_session # New session on sign in, against session fixation.
-    session[:user] = claims.slice(*User::CLAIMS)
+    session[:user_id] = user.id
     redirect_to projects_path
   rescue HackClubAuth::Error => e
     Rails.logger.warn("[auth] #{e.message}")

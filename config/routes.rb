@@ -21,5 +21,11 @@ Rails.application.routes.draw do
   # Signed-in area (layouts/dashboard).
   get "projects" => "projects#index", as: :projects
   get "shop" => "shop#index", as: :shop
-  get "admin" => "admin#index", as: :admin
+
+  namespace :admin do
+    root "dashboard#index"
+    resources :users, only: %i[ index show ] do
+      post :promote, on: :member
+    end
+  end
 end
