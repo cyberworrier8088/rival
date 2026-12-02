@@ -96,4 +96,143 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
     get project_path(projects(:boss_bot))
     assert_response :not_found
   end
+
+  # Edit -------------------------------------------------------------------
+
+  test "the project page has edit and delete, with the form filled in" do
+    sign_in_as sub: users(:fiona).hca_id
+    project = projects(:knight_rider)
+
+    get project_path(project)
+    assert_select "[data-dialog-open-value=false] button", text: /Edit/
+    assert_select "form[action='#{project_path(project)}'] input[name=_method][value=patch]", count: 1
+    assert_select "#project-form-title", text: "Edit project."
+    assert_select "#project_name[value='Knight Rider']"
+    assert_select "#project_repo_url[value='https://github.com/fiona/knight-rider']"
+    assert_select "button", text: /Save changes/
+    assert_select "dialog form[action='#{project_path(project)}'] input[name=_method][value=delete]", count: 1
+    assert_select "dialog button[autofocus]", text: "Keep it"
+  end
+
+  test "owners can edit their project without GitHub being asked again" do
+    sign_in_as sub: users(:fiona).hca_id
+    project = projects(:knight_rider)
+
+    stub_github(:missing) do |requested|
+      patch project_path(project), params: { project: { name: "Knight Rider II", description: "Now with bishops." } }
+      assert_empty requested
+    end
+
+    assert_redirected_to project_path(project)
+    assert_equal [ "Knight Rider II", "Now with bishops." ], project.reload.values_at(:name, :description)
+    follow_redirect!
+    assert_select "[role=status]", text: "Saved."
+  end
+
+  test "changing the repo checks it again" do
+    sign_in_as sub: users(:fiona).hca_id
+    project = projects(:knight_rider)
+
+    stub_github(:missing) { patch project_path(project), params: { project: { repo_url: "github.com/fiona/gone" } } }
+
+    assert_response :unprocessable_content
+    assert_equal "https://github.com/fiona/knight-rider", project.reload.repo_url
+    assert_select "[data-dialog-open-value=true]"
+    assert_select "#project_repo_url_error", text: /isn.t a public repository/
+  end
+
+  test "a failed edit keeps showing the saved project behind the form" do
+    sign_in_as sub: users(:fiona).hca_id
+    project = projects(:knight_rider)
+
+    patch project_path(project), params: { project: { name: "" } }
+
+    assert_response :unprocessable_content
+    assert_select "h1", text: "Knight Rider."
+    assert_select "#project_name[aria-invalid=true]"
+    assert_select "#project_name_error", text: "Name can't be blank"
+    assert_equal "Knight Rider", project.reload.name
+  end
+
+  test "adding or replacing the cover image" do
+    sign_in_as sub: users(:fiona).hca_id
+    project = projects(:knight_rider)
+
+    patch project_path(project), params: { project: { cover_image: fixture_file_upload("cover.png", "image/png") } }
+    assert project.reload.cover_image.attached?
+    first_blob = project.cover_image.blob
+
+    get project_path(project)
+    assert_select "img.cover-drop__preview[alt='Current cover'][src]:not([hidden])"
+
+    patch project_path(project), params: { project: { cover_image: fixture_file_upload("cover.webp", "image/webp") } }
+    assert_equal "image/webp", project.reload.cover_image.blob.content_type
+    assert_not_equal first_blob, project.cover_image.blob
+  end
+
+  test "a bad cover image is rejected and the old one kept" do
+    sign_in_as sub: users(:fiona).hca_id
+    project = projects(:knight_rider)
+    project.cover_image.attach(fixture_file_upload("cover.png", "image/png"))
+    blob = project.cover_image.blob
+
+    patch project_path(project), params: { project: { cover_image: fixture_file_upload("not-an-image.png", "image/png") } }
+
+    assert_response :unprocessable_content
+    assert_equal blob, project.reload.cover_image.blob
+    assert_select "#project-cover-error", text: /must be a PNG, JPEG or WEBP/
+  end
+
+  test "editing can't move a project to someone else" do
+    sign_in_as sub: users(:fiona).hca_id
+    project = projects(:knight_rider)
+
+    patch project_path(project), params: { project: { name: "Mine", user_id: users(:boss).id } }
+
+    assert_equal users(:fiona), project.reload.user
+  end
+
+  # Delete -----------------------------------------------------------------
+
+  test "owners can delete their project" do
+    sign_in_as sub: users(:fiona).hca_id
+    project = projects(:knight_rider)
+
+    assert_difference -> { Project.count }, -1 do
+      delete project_path(project)
+    end
+    assert_redirected_to projects_path
+    assert_response :see_other
+    follow_redirect!
+    assert_select "[role=status]", text: "Knight Rider was deleted."
+    assert_select ".projects__lede", text: /You have 0 projects/
+  end
+
+  test "deleting a project removes its cover image too" do
+    sign_in_as sub: users(:fiona).hca_id
+    project = projects(:knight_rider)
+    project.cover_image.attach(fixture_file_upload("cover.png", "image/png"))
+
+    assert_enqueued_with(job: ActiveStorage::PurgeJob) { delete project_path(project) }
+  end
+
+  test "nobody can edit or delete someone else's project" do
+    sign_in_as sub: users(:fiona).hca_id
+    project = projects(:boss_bot)
+
+    patch project_path(project), params: { project: { name: "Pwned" } }
+    assert_response :not_found
+    delete project_path(project)
+    assert_response :not_found
+
+    assert_equal "Boss Bot", project.reload.name
+  end
+
+  test "editing and deleting need sign in" do
+    patch project_path(projects(:knight_rider)), params: { project: { name: "x" } }
+    assert_redirected_to login_path
+    delete project_path(projects(:knight_rider))
+    assert_redirected_to login_path
+    assert Project.exists?(projects(:knight_rider).id)
+  end
 end

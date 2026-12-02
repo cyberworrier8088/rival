@@ -19,7 +19,7 @@ Rails.application.routes.draw do
   delete "auth/logout" => "auth#logout", as: :logout
 
   # Signed-in area (layouts/dashboard).
-  resources :projects, only: %i[ index show create ]
+  resources :projects, only: %i[ index show create update destroy ]
   get "shop" => "shop#index", as: :shop
 
   namespace :admin do

@@ -1,9 +1,14 @@
 import { Controller } from "@hotwired/stimulus"
 
 // Previews the chosen cover image and catches the wrong type or size before
-// uploading. The server checks again, from the file's actual bytes.
+// uploading. The server checks again, from the file's actual bytes. When
+// editing, the current cover shows until a new file is chosen.
 export default class extends Controller {
   static targets = ["input", "drop", "preview", "prompt", "error"]
+
+  connect() {
+    this.currentCover = this.previewTarget.getAttribute("src")
+  }
 
   disconnect() {
     this.#revoke()
@@ -32,6 +37,7 @@ export default class extends Controller {
   }
 
   #showPreview(url) {
+    url ||= this.currentCover
     this.previewTarget.hidden = !url
     this.promptTarget.hidden = !!url
     this.dropTarget.classList.toggle("cover-drop--filled", !!url)

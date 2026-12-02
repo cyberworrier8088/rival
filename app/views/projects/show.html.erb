@@ -4,7 +4,26 @@
   <%= link_to "Projects", projects_path %> <span aria-hidden="true">/</span>
   <span aria-current="page"><%= @project.name %></span>
 </nav>
-<h1 class="dashboard__title"><%= @project.name %>.</h1>
-<p class="projects__lede">Started <%= time_tag @project.created_at, @project.created_at.to_date.to_fs(:long) %>.</p>
+
+<div class="project-head">
+  <div>
+    <h1 class="dashboard__title"><%= @project.name %>.</h1>
+    <p class="projects__lede">Started <%= time_tag @project.created_at, @project.created_at.to_date.to_fs(:long) %>.</p>
+  </div>
+
+  <div class="project-head__actions">
+    <div class="contents" data-controller="dialog" data-dialog-open-value="<%= @form_project.errors.any? %>">
+      <button type="button" class="btn btn--sm" data-action="dialog#open">
+        Edit <span class="btn__icon" aria-hidden="true">✎</span>
+      </button>
+      <%= render "projects/form_dialog", project: @form_project, saved: @project %>
+    </div>
+
+    <div class="contents" data-controller="dialog">
+      <button type="button" class="btn btn--sm btn--danger" data-action="dialog#open">Delete</button>
+      <%= render "projects/delete_dialog", project: @project %>
+    </div>
+  </div>
+</div>
 
 <%= render "projects/details", project: @project %>

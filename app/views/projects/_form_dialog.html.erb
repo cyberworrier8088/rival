@@ -1,15 +1,19 @@
-<%# locals: (project:) -%>
-<dialog class="modal" data-dialog-target="dialog" aria-labelledby="new-project-title" data-action="click->dialog#closeOnBackdrop">
+<%# locals: (project:, saved: nil) -%>
+<%# The create/edit form in a dialog. `saved` is the project as stored, whose
+    cover is previewed while editing (`project` may hold rejected changes). %>
+<% editing = project.persisted? %>
+<% current_cover = saved&.cover_image&.attached? ? url_for(saved.cover_image.variant(:card)) : nil %>
+<dialog class="modal" data-dialog-target="dialog" aria-labelledby="project-form-title" data-action="click->dialog#closeOnBackdrop">
   <div class="modal__panel">
     <header class="modal__head">
-      <h2 class="modal__title" id="new-project-title">New project.</h2>
+      <h2 class="modal__title" id="project-form-title"><%= editing ? "Edit project." : "New project." %></h2>
       <button type="button" class="modal__close" data-action="dialog#close" aria-label="Close">×</button>
     </header>
 
     <%= form_with model: project, class: "project-form", data: { controller: "cover-upload" } do |f| %>
       <% if project.errors.any? %>
         <p class="project-form__summary" role="alert">
-          Almost! Fix the <%= "field".pluralize(project.errors.attribute_names.size) %> marked below<%= " and pick your cover image again" if project.errors.exclude?(:cover_image) && project.cover_image.attached? %>.
+          Almost! Fix the <%= "field".pluralize(project.errors.attribute_names.size) %> marked below<%= " and pick your cover image again" if project.errors.exclude?(:cover_image) && project.attachment_changes.key?("cover_image") %>.
         </p>
       <% end %>
 
@@ -18,16 +22,18 @@
         <p class="field__hint" id="project-cover-hint">
           The first thing people will see about your project. You need one before you ship, so add it whenever you
           have a good screenshot. PNG, JPEG or WEBP, up to <%= number_to_human_size(Project::COVER_MAX_SIZE) %>.
+          <% if current_cover %>Choose a new one to replace the current cover.<% end %>
         </p>
-        <label class="cover-drop" data-cover-upload-target="drop">
+        <label class="cover-drop<%= " cover-drop--filled" if current_cover %>" data-cover-upload-target="drop">
           <%= f.file_field :cover_image,
                 accept: Project::COVER_CONTENT_TYPES.join(","),
                 class: "cover-drop__input",
                 aria: { labelledby: "project-cover-label", describedby: "project-cover-hint project-cover-error" },
                 data: { cover_upload_target: "input", action: "cover-upload#preview",
                         max_size: Project::COVER_MAX_SIZE, types: Project::COVER_CONTENT_TYPES.join(",") } %>
-          <img class="cover-drop__preview" alt="" hidden data-cover-upload-target="preview">
-          <span class="cover-drop__prompt" data-cover-upload-target="prompt">
+          <%= tag.img class: "cover-drop__preview", alt: "Current cover", src: current_cover, hidden: current_cover.nil?,
+                data: { cover_upload_target: "preview" } %>
+          <span class="cover-drop__prompt" data-cover-upload-target="prompt" <%= "hidden" if current_cover %>>
             <span class="cover-drop__icon" aria-hidden="true">↑</span>
             <span>Drop a screenshot or <u>browse</u></span>
           </span>
@@ -61,7 +67,7 @@
       <div class="project-form__actions">
         <button type="button" class="btn" data-action="dialog#close">Cancel</button>
         <%= f.button class: "btn btn--primary" do %>
-          Create project <span class="btn__icon btn__icon--nudge" aria-hidden="true">→</span>
+          <%= editing ? "Save changes" : "Create project" %> <span class="btn__icon btn__icon--nudge" aria-hidden="true">→</span>
         <% end %>
       </div>
     <% end %>

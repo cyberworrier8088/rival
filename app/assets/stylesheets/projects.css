@@ -251,6 +251,7 @@
 
 .modal__title {
   margin: 0;
+  overflow-wrap: anywhere;
   font-family: var(--font-display);
   font-size: clamp(2.25rem, 2rem + 1vw, 2.75rem);
   font-style: italic;
@@ -414,4 +415,45 @@
   border-radius: 50%;
   background: var(--color-surface);
   font-size: 1.25rem;
+}
+
+/* Project page header + edit/delete -------------------------------------- */
+
+.project-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--space-4) var(--space-6);
+  max-width: 56rem;
+}
+
+.project-head__actions {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.contents { display: contents; }
+
+.btn--danger {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.btn--danger:hover { box-shadow: 4px 4px 0 var(--color-accent); }
+
+.btn--danger-solid {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-surface);
+}
+
+.btn--danger-solid:hover { box-shadow: 4px 4px 0 var(--color-ink); }
+
+.modal--small { width: min(100% - 2 * var(--space-4), 28rem); }
+
+.modal__body {
+  margin: 0 0 var(--space-5);
+  color: var(--color-ink-soft);
+  line-height: 1.6;
 }
