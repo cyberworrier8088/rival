@@ -1,0 +1,40 @@
+<% content_for :title, "#{@project.name} · Projects · Admin · Rival" %>
+
+<nav class="admin-crumbs" aria-label="Breadcrumb">
+  <%= link_to "Admin", admin_root_path %> <span aria-hidden="true">/</span>
+  <%= link_to "Projects", admin_projects_path %> <span aria-hidden="true">/</span>
+  <span aria-current="page">#<%= @project.id %></span>
+</nav>
+<h1 class="dashboard__title"><%= @project.name %>.</h1>
+
+<%= render "projects/details", project: @project %>
+
+<div class="admin-card">
+  <dl class="admin-details">
+    <% cover = @project.cover_image.attached? ? @project.cover_image.blob : nil %>
+    <% {
+         "ID" => @project.id,
+         "Owner" => link_to(@project.user.name || "User ##{@project.user_id}", admin_user_path(@project.user)),
+         "Name" => @project.name,
+         "GitHub repo" => external_link_to(@project.repo_url, @project.repo_url),
+         "Demo link" => @project.demo_url && external_link_to(@project.demo_url, @project.demo_url),
+         "Cover image" => cover && "#{cover.filename} · #{cover.content_type} · #{number_to_human_size(cover.byte_size)}",
+         "Created" => @project.created_at,
+         "Updated" => @project.updated_at
+       }.each do |label, value| %>
+      <div class="admin-details__row">
+        <dt><%= label %></dt>
+        <dd>
+          <% case value %>
+          <% when ActiveSupport::TimeWithZone %>
+            <%= time_tag value, value.to_fs(:long) %>
+          <% when nil, "" %>
+            <span class="admin-muted">—</span>
+          <% else %>
+            <%= value %>
+          <% end %>
+        </dd>
+      </div>
+    <% end %>
+  </dl>
+</div>

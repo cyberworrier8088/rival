@@ -15,6 +15,8 @@ class User < ApplicationRecord
     "ysws_eligible" => :ysws_eligible
   }.freeze
 
+  has_many :projects, dependent: :destroy
+
   validates :hca_id, presence: true, uniqueness: true
   validate :granted_roles_are_known
 

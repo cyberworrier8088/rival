@@ -1,3 +1,25 @@
 <% content_for :title, "Projects · Rival" %>
 
-<h1 class="dashboard__title">Hey, <%= current_user.greeting_name %>.</h1>
+<div data-controller="dialog" data-dialog-open-value="<%= @project.errors.any? %>">
+  <header class="projects__head">
+    <h1 class="dashboard__title">Hey, <%= current_user.greeting_name %>.</h1>
+    <p class="projects__lede">
+      You have <%= pluralize(@projects.size, "project") %>.
+      <button type="button" class="projects__lede-action" data-action="dialog#open">Want to start a new one?</button>
+    </p>
+  </header>
+
+  <ul class="project-grid" role="list">
+    <% @projects.each do |project| %>
+      <li><%= render "projects/card", project: project %></li>
+    <% end %>
+    <li>
+      <button type="button" class="project-card project-card--new" data-action="dialog#open">
+        <span class="project-card__plus" aria-hidden="true">+</span>
+        <span class="project-card__new-label">New project</span>
+      </button>
+    </li>
+  </ul>
+
+  <%= render "projects/new_dialog", project: @project %>
+</div>

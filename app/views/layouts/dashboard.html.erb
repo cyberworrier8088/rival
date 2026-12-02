@@ -12,6 +12,9 @@
       <% if notice.present? %>
         <p class="dashboard__flash" role="status"><%= notice %></p>
       <% end %>
+      <% if alert.present? %>
+        <p class="dashboard__flash dashboard__flash--alert" role="alert"><%= alert %></p>
+      <% end %>
       <%= yield %>
     </main>
   </body>

@@ -29,3 +29,9 @@
 
 en:
   hello: "Hello world"
+  activerecord:
+    attributes:
+      project:
+        cover_image: "Cover image"
+        demo_url: "Demo link"
+        repo_url: "GitHub repo"

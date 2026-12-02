@@ -161,3 +161,9 @@
   font-size: var(--text-sm);
   font-weight: 700;
 }
+
+.dashboard__flash--alert {
+  border-color: var(--color-accent);
+  background: var(--color-surface);
+  color: var(--color-accent);
+}

@@ -1,0 +1,27 @@
+<%# locals: (project:) -%>
+<%# The project itself: cover, description and links. Shared by the owner's page and the admin page. %>
+<div class="project-hero">
+  <%= project_cover(project, variant: :hero, class: "project-hero__cover", loading: "eager") %>
+  <% unless project.cover_image.attached? %>
+    <p class="project-hero__nudge">No cover image yet. Add a good screenshot before you ship.</p>
+  <% end %>
+</div>
+
+<div class="project-body">
+  <div class="project-body__description"><%= simple_format(project.description, {}, wrapper_tag: "p") %></div>
+
+  <ul class="project-links" role="list">
+    <% if project.demo_url.present? %>
+      <li>
+        <%= external_link_to project.demo_url, class: "btn btn--primary" do %>
+          Try the demo <span class="btn__icon" aria-hidden="true">↗</span>
+        <% end %>
+      </li>
+    <% end %>
+    <li>
+      <%= external_link_to project.repo_url, class: "btn" do %>
+        <%= project_repo_slug(project) %> <span class="btn__icon" aria-hidden="true">↗</span>
+      <% end %>
+    </li>
+  </ul>
+</div>

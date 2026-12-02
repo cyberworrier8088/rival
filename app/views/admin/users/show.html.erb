@@ -54,3 +54,12 @@
     </div>
   </dl>
 </div>
+
+<h2 class="admin-subtitle">Projects</h2>
+<div class="admin-card admin-card--tight">
+  <% if @projects.any? %>
+    <%= render "admin/projects/table", projects: @projects, show_owner: false %>
+  <% else %>
+    <p class="admin-muted">No projects yet.</p>
+  <% end %>
+</div>

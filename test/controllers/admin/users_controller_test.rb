@@ -93,13 +93,11 @@ class Admin::UsersControllerTest < ActionDispatch::IntegrationTest
 
   def admin_pages = [ admin_root_path, admin_users_path, admin_user_path(users(:fiona)) ]
 
+  # Defines `name` on `mod` for the block (shadowing an inherited one).
   def stub_const(mod, name, value)
-    original = mod.const_get(name)
-    mod.send(:remove_const, name)
     mod.const_set(name, value)
     yield
   ensure
-    mod.send(:remove_const, name)
-    mod.const_set(name, original)
+    mod.send(:remove_const, name) if mod.const_defined?(name, false)
   end
 end

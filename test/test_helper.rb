@@ -30,4 +30,25 @@ module SignInHelper
   end
 end
 
+module GithubHelper
+  # Answers GitHub API calls without the network: :public, :missing or
+  # :down (GitHub can't be reached). Yields the requested URLs.
+  def stub_github(answer = :public)
+    requested = []
+    original = GithubRepo.method(:api_get)
+    GithubRepo.define_singleton_method(:api_get) do |url|
+      requested << url
+      case answer
+      when :public then Net::HTTPOK.new("1.1", "200", "OK")
+      when :missing then Net::HTTPNotFound.new("1.1", "404", "Not Found")
+      when :down then raise GithubRepo::Unavailable, "test"
+      end
+    end
+    yield requested
+  ensure
+    GithubRepo.define_singleton_method(:api_get, original)
+  end
+end
+
 ActionDispatch::IntegrationTest.include SignInHelper
+ActiveSupport::TestCase.include GithubHelper

@@ -9,4 +9,10 @@
       <span class="admin-link__meta"><%= pluralize(@user_count, "person", plural: "people") %> signed up</span>
     <% end %>
   </li>
+  <li>
+    <%= link_to admin_projects_path, class: "admin-link" do %>
+      <span class="admin-link__title">Projects <span class="btn__icon btn__icon--nudge" aria-hidden="true">→</span></span>
+      <span class="admin-link__meta"><%= pluralize(@project_count, "project") %> started</span>
+    <% end %>
+  </li>
 </ul>

@@ -1,0 +1,9 @@
+<%# locals: (project:, path: project_path(project)) -%>
+<%= link_to path, class: "project-card" do %>
+  <%= project_cover(project, class: "project-card__cover") %>
+  <span class="project-card__body">
+    <span class="project-card__name"><%= project.name %></span>
+    <span class="project-card__description"><%= project.description %></span>
+    <span class="project-card__repo"><%= project_repo_slug(project) %></span>
+  </span>
+<% end %>

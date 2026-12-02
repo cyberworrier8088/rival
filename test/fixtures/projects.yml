@@ -1,0 +1,12 @@
+knight_rider:
+  user: fiona
+  name: Knight Rider
+  description: A chess bot that only moves knights.
+  repo_url: https://github.com/fiona/knight-rider
+  demo_url: https://knight-rider.example.com
+
+boss_bot:
+  user: boss
+  name: Boss Bot
+  description: Plays Connect 4 badly, on purpose.
+  repo_url: https://github.com/boss/boss-bot

@@ -1,0 +1,29 @@
+<%# locals: (projects:, show_owner: true) -%>
+<div class="admin-table__scroll">
+  <table class="admin-table">
+    <thead>
+      <tr>
+        <th scope="col">ID</th>
+        <th scope="col">Name</th>
+        <% if show_owner %><th scope="col">Owner</th><% end %>
+        <th scope="col">Repo</th>
+        <th scope="col">Cover</th>
+        <th scope="col">Created</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% projects.each do |project| %>
+        <tr>
+          <td class="admin-table__id"><%= project.id %></td>
+          <td><%= link_to project.name, admin_project_path(project), class: "admin-table__link" %></td>
+          <% if show_owner %>
+            <td><%= link_to project.user.name || "User ##{project.user_id}", admin_user_path(project.user), class: "admin-table__link admin-table__link--quiet" %></td>
+          <% end %>
+          <td class="admin-table__email"><%= project_repo_slug(project) %></td>
+          <td><span class="flag flag--<%= project.cover_image.attached? ? "yes" : "no" %>"><%= project.cover_image.attached? ? "Yes" : "No" %></span></td>
+          <td><%= time_tag project.created_at, project.created_at.to_date.to_fs(:long) %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

@@ -1,17 +1,12 @@
 class Admin::UsersController < Admin::BaseController
-  PER_PAGE = 50
-
   before_action :set_user, only: %i[ show promote ]
 
   def index
-    @page = [ params[:page].to_i, 1 ].max
-    # One extra row tells us whether there's a next page without a COUNT.
-    users = User.order(:id).offset((@page - 1) * PER_PAGE).limit(PER_PAGE + 1).to_a
-    @next_page = users.size > PER_PAGE
-    @users = users.first(PER_PAGE)
+    @users = paginate(User.order(:id))
   end
 
   def show
+    @projects = @user.projects.with_attached_cover_image.order(:id)
   end
 
   def promote

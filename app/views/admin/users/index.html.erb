@@ -36,14 +36,4 @@
   <% end %>
 </div>
 
-<% if @page > 1 || @next_page %>
-  <nav class="admin-pager" aria-label="Pages">
-    <% if @page > 1 %>
-      <%= link_to "← Previous", admin_users_path(page: @page - 1), class: "btn btn--sm", rel: "prev" %>
-    <% end %>
-    <span class="admin-pager__current">Page <%= @page %></span>
-    <% if @next_page %>
-      <%= link_to "Next →", admin_users_path(page: @page + 1), class: "btn btn--sm", rel: "next" %>
-    <% end %>
-  </nav>
-<% end %>
+<%= render "admin/pager", path: ->(page) { admin_users_path(page: page) } %>

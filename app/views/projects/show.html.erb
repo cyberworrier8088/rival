@@ -1,0 +1,10 @@
+<% content_for :title, "#{@project.name} · Rival" %>
+
+<nav class="admin-crumbs" aria-label="Breadcrumb">
+  <%= link_to "Projects", projects_path %> <span aria-hidden="true">/</span>
+  <span aria-current="page"><%= @project.name %></span>
+</nav>
+<h1 class="dashboard__title"><%= @project.name %>.</h1>
+<p class="projects__lede">Started <%= time_tag @project.created_at, @project.created_at.to_date.to_fs(:long) %>.</p>
+
+<%= render "projects/details", project: @project %>
