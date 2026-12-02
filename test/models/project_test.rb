@@ -99,4 +99,12 @@ class ProjectTest < ActiveSupport::TestCase
       assert_equal %i[ name description ], project.errors.attribute_names
     end
   end
+
+  test "cover variants are resized to fit and never cropped" do
+    variants = Project.reflect_on_attachment(:cover_image).named_variants
+
+    variants.each_value do |variant|
+      assert_equal [ :resize_to_limit, :format ], variant.transformations.keys, "no resize_to_fill"
+    end
+  end
 end

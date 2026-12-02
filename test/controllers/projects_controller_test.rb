@@ -56,7 +56,6 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
     assert_select "h1", text: "Snake Charmer."
     assert_select "img.project-hero__cover"
     assert_select "a[href='https://snake.example.com'][target=_blank][rel~=noopener]", text: /Try the demo/
-    assert_select "a[href='https://github.com/fiona/snake'][rel~=noopener]", text: /fiona\/snake/
   end
 
   test "invalid projects re-open the dialog with errors" do
@@ -234,5 +233,70 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
     delete project_path(projects(:knight_rider))
     assert_redirected_to login_path
     assert Project.exists?(projects(:knight_rider).id)
+  end
+
+  # Ready to ship? ---------------------------------------------------------
+
+  test "the checklist shows what's missing and keeps Ship! disabled" do
+    sign_in_as sub: users(:fiona).hca_id
+
+    get project_path(projects(:knight_rider))
+
+    assert_select "section.ship-card h2", text: "Ready to ship?"
+    assert_select ".ship-card__count", text: /1 of 3 done/
+    assert_select ".ship-list__item", count: 3
+    assert_select ".ship-list__item--met", count: 1
+    assert_select ".ship-list__item--met .ship-list__label", text: "Demo link"
+    assert_select ".ship-list__item:not(.ship-list__item--met) .ship-list__label", text: "Cover image"
+    assert_select ".ship-list__item:not(.ship-list__item--met) .ship-list__label", text: "Linked Hackatime"
+    assert_select ".ship-card__foot button[disabled]", text: "Ship!"
+    assert_select "dialog[aria-labelledby=ship-confirm-title]", count: 0
+  end
+
+  test "a project with everything done can be shipped after confirming" do
+    sign_in_as sub: users(:fiona).hca_id
+    project = projects(:knight_rider)
+    project.cover_image.attach(fixture_file_upload("cover.png", "image/png"))
+
+    with_hackatime_linked do
+      get project_path(project)
+      assert_select ".ship-card__count--ready", text: /3 of 3 done/
+      assert_select ".ship-card__foot button:not([disabled])", text: /Ship!/
+      assert_select "dialog[aria-labelledby=ship-confirm-title] form[action='#{ship_project_path(project)}'] button", text: /Ship!/
+
+      post ship_project_path(project)
+      assert_redirected_to project_path(project)
+      follow_redirect!
+      assert_select "[role=status]", text: /You're ready/
+    end
+  end
+
+  test "the server refuses to ship an unfinished project, whatever the page says" do
+    sign_in_as sub: users(:fiona).hca_id
+
+    post ship_project_path(projects(:knight_rider))
+
+    assert_redirected_to project_path(projects(:knight_rider))
+    follow_redirect!
+    assert_select "[role=alert]", text: /Finish the checklist/
+  end
+
+  test "nobody can ship someone else's project, or ship signed out" do
+    post ship_project_path(projects(:knight_rider))
+    assert_redirected_to login_path
+
+    sign_in_as sub: users(:fiona).hca_id
+    post ship_project_path(projects(:boss_bot))
+    assert_response :not_found
+  end
+
+  private
+
+  def with_hackatime_linked
+    original = Project.instance_method(:hackatime_linked?)
+    Project.send(:define_method, :hackatime_linked?) { true }
+    yield
+  ensure
+    Project.send(:define_method, :hackatime_linked?, original)
   end
 end

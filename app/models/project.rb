@@ -4,10 +4,15 @@ class Project < ApplicationRecord
   NAME_MAX_LENGTH = 80
   DESCRIPTION_MAX_LENGTH = 2_000
 
+  # One line of the "Ready to ship?" checklist.
+  ShipRequirement = Data.define(:key, :label, :met, :hint)
+
   belongs_to :user
 
   has_one_attached :cover_image do |attachable|
-    attachable.variant :card, resize_to_fill: [ 800, 450 ], format: :webp
+    # Resized to fit, never cropped: screenshots come in every shape and
+    # people need to see all of theirs.
+    attachable.variant :card, resize_to_limit: [ 800, 450 ], format: :webp
     attachable.variant :hero, resize_to_limit: [ 1600, 1600 ], format: :webp
   end
 
@@ -30,6 +35,21 @@ class Project < ApplicationRecord
   end
 
   def repo = GithubRepo.parse(repo_url)
+
+  # What a project needs before it can ship. The page and the server both use
+  # this, so the button can't be enabled by editing the HTML.
+  def ship_requirements
+    [
+      ShipRequirement.new(:cover_image, "Cover image", cover_image.attached?, "Add a good screenshot with Edit."),
+      ShipRequirement.new(:demo_url, "Demo link", demo_url.present?, "Add a link people can try with Edit."),
+      ShipRequirement.new(:hackatime, "Linked Hackatime", hackatime_linked?, "Hackatime linking is coming soon.")
+    ]
+  end
+
+  def ready_to_ship? = ship_requirements.all?(&:met)
+
+  # TODO: real check once Hackatime is connected.
+  def hackatime_linked? = false
 
   private
 

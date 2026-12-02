@@ -130,11 +130,13 @@
 
 /* Covers ----------------------------------------------------------------- */
 
+/* The whole cover is always visible: letterboxed in the card's 16:9 frame
+   rather than cropped to fill it. */
 .project-cover {
   display: block;
   width: 100%;
   aspect-ratio: 16 / 9;
-  object-fit: cover;
+  object-fit: contain;
   background: var(--color-surface-hover);
 }
 
@@ -162,12 +164,19 @@
   margin-top: var(--space-6);
 }
 
+/* On the project page the cover keeps its own shape. */
 .project-hero__cover {
+  aspect-ratio: auto;
+  height: auto;
+  max-height: 36rem;
   overflow: hidden;
   border: var(--border);
   border-radius: var(--radius-md);
   box-shadow: 6px 6px 0 var(--color-ink);
 }
+
+/* The placeholder has no picture to take its shape from. */
+.project-hero__cover.project-cover--empty { aspect-ratio: 16 / 9; }
 
 .project-hero__nudge {
   margin: var(--space-4) 0 0;
@@ -396,7 +405,7 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .cover-drop__prompt {
@@ -456,4 +465,114 @@
   margin: 0 0 var(--space-5);
   color: var(--color-ink-soft);
   line-height: 1.6;
+}
+
+/* Ready to ship? --------------------------------------------------------- */
+
+.ship-card {
+  display: grid;
+  gap: var(--space-5);
+  max-width: 56rem;
+  margin-top: var(--space-7);
+  padding: var(--space-5);
+  border: var(--border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: 6px 6px 0 var(--color-ink);
+}
+
+.ship-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+
+.ship-card__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 1.75rem + 1vw, 2.5rem);
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1;
+  -webkit-text-stroke: var(--display-stroke) currentColor;
+}
+
+.ship-card__count {
+  margin: 0;
+  padding: 0 var(--space-3);
+  border: var(--border);
+  border-radius: 999px;
+  background: var(--color-surface-hover);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  line-height: 1.8;
+}
+
+.ship-card__count--ready { background: #c9f2d0; }
+
+.ship-list {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ship-list__item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+/* A checkbox that can't be ticked by hand: the project decides. */
+.ship-list__box {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: var(--border);
+  border-radius: 6px;
+  background: var(--color-surface);
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1;
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+.ship-list__item--met .ship-list__box {
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+
+.ship-list__text { display: grid; gap: 2px; padding-top: 2px; }
+
+.ship-list__label { font-weight: 700; }
+
+.ship-list__item--met .ship-list__label {
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+  text-decoration-color: var(--color-muted);
+}
+
+.ship-list__hint {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+.ship-card__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px dashed var(--color-rule);
+}
+
+.ship-card__note {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: var(--text-sm);
 }

@@ -192,9 +192,14 @@ main:focus { outline: none; }
     box-shadow var(--duration-fast) var(--ease-out);
 }
 
-.btn:hover {
+.btn:hover:not(:disabled) {
   transform: translate(-2px, -2px);
   box-shadow: var(--shadow-hard);
+}
+
+.btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 
 .btn:active {
@@ -207,7 +212,7 @@ main:focus { outline: none; }
   color: var(--color-paper);
 }
 
-.btn--primary:hover { box-shadow: 4px 4px 0 var(--color-accent); }
+.btn--primary:hover:not(:disabled) { box-shadow: 4px 4px 0 var(--color-accent); }
 
 .btn--sm {
   min-height: 40px;
