@@ -5,7 +5,7 @@ class Project < ApplicationRecord
   DESCRIPTION_MAX_LENGTH = 2_000
 
   # One line of the "Ready to ship?" checklist.
-  ShipRequirement = Data.define(:key, :label, :met, :hint)
+  ShipRequirement = Data.define(:key, :label, :met, :todo)
 
   belongs_to :user
 
@@ -37,12 +37,13 @@ class Project < ApplicationRecord
   def repo = GithubRepo.parse(repo_url)
 
   # What a project needs before it can ship. The page and the server both use
-  # this, so the button can't be enabled by editing the HTML.
+  # this, so the Ship button can't be enabled by editing the HTML. `todo`
+  # finishes the sentence "Before shipping, ...".
   def ship_requirements
     [
-      ShipRequirement.new(:cover_image, "Cover image", cover_image.attached?, "Add a good screenshot with Edit."),
-      ShipRequirement.new(:demo_url, "Demo link", demo_url.present?, "Add a link people can try with Edit."),
-      ShipRequirement.new(:hackatime, "Linked Hackatime", hackatime_linked?, "Hackatime linking is coming soon.")
+      ShipRequirement.new(:cover_image, "Cover image", cover_image.attached?, "add a cover image"),
+      ShipRequirement.new(:demo_url, "Demo link", demo_url.present?, "add a demo link"),
+      ShipRequirement.new(:hackatime, "Linked Hackatime", hackatime_linked?, "link Hackatime")
     ]
   end
 

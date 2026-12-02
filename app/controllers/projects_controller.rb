@@ -1,50 +1,47 @@
+# A person's projects. There's one page, /projects: each project opens in a
+# popup there, and `?project=<id>` opens a given one (after saving, say).
 class ProjectsController < DashboardController
   # Saving can ask GitHub about the repo; keep one person from burning
   # through the API limit.
-  rate_limit to: 10, within: 1.minute, only: %i[ create update ],
-             with: -> { redirect_back_or_to projects_path, alert: "That's a lot of saving at once. Wait a minute and try again." }
+  rate_limit to: 10, within: 1.minute, only: %i[ create update ship ],
+             with: -> { redirect_to projects_path, alert: "That's a lot of saving at once. Wait a minute and try again." }
 
   # Only ever the signed-in person's own projects: anyone else's is a 404.
-  before_action :set_project, only: %i[ show update destroy ship ]
+  before_action :set_project, only: %i[ update destroy ship ]
 
   def index
-    @projects = owned_projects
-    @project = current_user.projects.new
-  end
-
-  def show
-    @form_project = @project
+    @open_project_id = params[:project].to_i if params[:project].present?
+    load_page
   end
 
   def create
-    @project = current_user.projects.new(project_params)
+    @new_project = current_user.projects.new(project_params)
 
-    if @project.save
-      redirect_to @project, notice: "#{@project.name} is ready. Good luck!"
+    if @new_project.save
+      redirect_to projects_path(project: @new_project.id), notice: "#{@new_project.name} is ready. Good luck!"
     else
-      @projects = owned_projects
-      render :index, status: :unprocessable_content
+      render_page_with_errors
     end
   end
 
   def update
-    # Edit a copy, so the page behind the form keeps showing what's saved.
-    @form_project = current_user.projects.find(@project.id)
-
-    if @form_project.update(project_params)
-      redirect_to @form_project, notice: "Saved."
+    if save_changes
+      redirect_to projects_path(project: @form_project.id), notice: "Saved."
     else
-      render :show, status: :unprocessable_content
+      render_page_with_errors
     end
   end
 
-  # Placeholder until shipping exists: re-checks the requirements on the
-  # server, since the button in the page can't be trusted.
+  # Saves whatever is in the form, then ships if every requirement is met.
+  # Shipping itself doesn't exist yet: this only checks, on the server, so
+  # the button in the page can't be trusted.
   def ship
-    if @project.ready_to_ship?
-      redirect_to @project, notice: "You're ready! Shipping opens soon, so nothing was sent yet."
+    return render_page_with_errors unless save_changes
+
+    if @form_project.ready_to_ship?
+      redirect_to projects_path(project: @form_project.id), notice: "You're ready! Shipping opens soon, so nothing was sent yet."
     else
-      redirect_to @project, alert: "Finish the checklist before shipping."
+      redirect_to projects_path(project: @form_project.id), alert: "Finish the checklist before shipping."
     end
   end
 
@@ -56,11 +53,24 @@ class ProjectsController < DashboardController
   private
 
   def set_project
-    @project = current_user.projects.with_attached_cover_image.find(params[:id])
+    @project = current_user.projects.find(params[:id])
   end
 
-  def owned_projects
-    current_user.projects.with_attached_cover_image.order(:created_at, :id)
+  # Edits a separate copy, so if it fails the card and the popup's title keep
+  # showing what's actually saved.
+  def save_changes
+    @form_project = current_user.projects.find(@project.id)
+    @form_project.update(project_params)
+  end
+
+  def load_page
+    @projects = current_user.projects.with_attached_cover_image.order(:created_at, :id)
+    @new_project ||= current_user.projects.new
+  end
+
+  def render_page_with_errors
+    load_page
+    render :index, status: :unprocessable_content
   end
 
   def project_params

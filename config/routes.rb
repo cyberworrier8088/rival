@@ -19,8 +19,9 @@ Rails.application.routes.draw do
   delete "auth/logout" => "auth#logout", as: :logout
 
   # Signed-in area (layouts/dashboard).
-  resources :projects, only: %i[ index show create update destroy ] do
-    post :ship, on: :member
+  # Everything about a project happens in a popup on /projects.
+  resources :projects, only: %i[ index create update destroy ] do
+    patch :ship, on: :member
   end
   get "shop" => "shop#index", as: :shop
 

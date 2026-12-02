@@ -1,17 +1,18 @@
 <%# locals: (project:) -%>
-<dialog class="modal modal--small" data-dialog-target="dialog" aria-labelledby="delete-project-title"
-        aria-describedby="delete-project-body" data-action="click->dialog#closeOnBackdrop">
+<% id = dom_id(project, :delete) %>
+<dialog class="modal modal--small" data-dialog-target="dialog" aria-labelledby="<%= id %>_title"
+        aria-describedby="<%= id %>_body" data-action="click->dialog#closeOnBackdrop">
   <div class="modal__panel">
     <header class="modal__head">
-      <h2 class="modal__title" id="delete-project-title">Delete <%= project.name %>?</h2>
+      <h2 class="modal__title" id="<%= id %>_title">Delete <%= project.name %>?</h2>
       <button type="button" class="modal__close" data-action="dialog#close" aria-label="Close">×</button>
     </header>
 
-    <p class="modal__body" id="delete-project-body">
+    <p class="modal__body" id="<%= id %>_body">
       This deletes the project and its cover image for good. Your GitHub repo and demo aren't touched.
     </p>
 
-    <div class="project-form__actions">
+    <div class="modal__actions">
       <%# Cancel comes first and gets focus, so Enter never deletes by accident. %>
       <button type="button" class="btn" data-action="dialog#close" autofocus>Keep it</button>
       <%= button_to project_path(project), method: :delete, class: "btn btn--danger-solid", form_class: "contents" do %>

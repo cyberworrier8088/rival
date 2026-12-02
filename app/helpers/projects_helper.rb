@@ -7,7 +7,8 @@ module ProjectsHelper
     if project.cover_image.attached? && project.cover_image.blob.persisted?
       image_tag project.cover_image.variant(variant), alt: "", class: classes, loading: "lazy", decoding: "async", **options
     else
-      tag.div(class: class_names(classes, "project-cover--empty"), aria: { hidden: true }) do
+      # A span, so it can sit inside the card's <button>.
+      tag.span(class: class_names(classes, "project-cover--empty"), aria: { hidden: true }) do
         tag.span(project.name.to_s.first&.upcase || "?", class: "project-cover__initial")
       end
     end
@@ -23,9 +24,10 @@ module ProjectsHelper
   end
 
   # aria-invalid/aria-describedby for a form field, pointing at its error.
-  def field_aria(record, attribute)
-    return {} if record.errors[attribute].none?
+  # Goes through the form so the ids match when several forms are on a page.
+  def field_aria(form, attribute)
+    return {} if form.object.errors[attribute].none?
 
-    { aria: { invalid: true, describedby: "#{record.model_name.param_key}_#{attribute}_error" } }
+    { aria: { invalid: true, describedby: form.field_id(attribute, :error) } }
   end
 end

@@ -9,10 +9,12 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
   test "projects pages need sign in" do
     get projects_path
     assert_redirected_to login_path
-    get project_path(projects(:knight_rider))
-    assert_redirected_to login_path
     post projects_path, params: valid_params
     assert_redirected_to login_path
+  end
+
+  test "there's no separate project page any more" do
+    assert_raises(ActionController::RoutingError) { Rails.application.routes.recognize_path("/projects/1") }
   end
 
   test "index shows the count, the user's own cards and a plus card" do
@@ -22,20 +24,60 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select ".projects__lede", text: /You have 1 project\.\s+Want to start a new one\?/
     assert_select ".project-grid > li", count: 2
-    assert_select "a.project-card[href='#{project_path(projects(:knight_rider))}']", text: /Knight Rider/
     assert_select ".project-card", text: /Boss Bot/, count: 0
     assert_select ".project-grid > li:last-child button.project-card--new[data-action='dialog#open']"
-    assert_select "dialog.modal form[action='#{projects_path}'][enctype='multipart/form-data']" do
+    assert_select "dialog.modal form#new_project_form[action='#{projects_path}'][enctype='multipart/form-data']" do
       assert_select "input[type=file][name='project[cover_image]'][accept='image/png,image/jpeg,image/webp']"
       assert_select "input[name='project[name]'][required]"
       assert_select "textarea[name='project[description]'][required]"
       assert_select "input[name='project[demo_url]']:not([required])"
       assert_select "input[name='project[repo_url]'][required]"
     end
-    assert_select "[data-dialog-open-value=false]"
+    assert_select "button[type=submit][form=new_project_form]", text: /Create project/
+    assert_select "[data-dialog-open-value=true]", count: 0
   end
 
-  test "creating a project saves it for the user and shows it" do
+  test "each card opens its own popup, filled in, with no clashing ids" do
+    sign_in_as sub: users(:fiona).hca_id
+    project = projects(:knight_rider)
+    project.cover_image.attach(fixture_file_upload("cover.png", "image/png"))
+    id = "project_#{project.id}"
+
+    get projects_path
+
+    assert_select "li[data-controller=dialog][data-dialog-open-value=false]" do
+      assert_select "button.project-card[data-action='dialog#open']", text: /Knight Rider/
+      assert_select "dialog[aria-labelledby=#{id}_title]" do
+        assert_select "h2##{id}_title", text: "Knight Rider"
+        assert_select "form##{id}_form[action='#{project_path(project)}'] input[name=_method][value=patch]", count: 1
+        assert_select "##{id}_project_name[value='Knight Rider']"
+        assert_select "##{id}_project_repo_url[value='https://github.com/fiona/knight-rider']"
+        assert_select "img.cover-drop__preview[alt='Current cover'][src][loading=lazy]:not([hidden])"
+        assert_select ".hackatime-slot", text: /Link Hackatime/
+        assert_select "button[type=submit][form=#{id}_form]", text: "Save"
+        assert_select "dialog form[action='#{project_path(project)}'] input[name=_method][value=delete]", count: 1
+        assert_select "dialog button[autofocus]", text: "Keep it"
+      end
+    end
+
+    ids = css_select("[id]").map { it["id"] }
+    assert_equal ids.uniq, ids, "ids must be unique when every popup is on the page"
+  end
+
+  test "?project= opens that popup, but only for the user's own projects" do
+    sign_in_as sub: users(:fiona).hca_id
+
+    get projects_path(project: projects(:knight_rider).id)
+    assert_select "li[data-dialog-open-value=true] dialog[aria-labelledby=project_#{projects(:knight_rider).id}_title]"
+
+    get projects_path(project: projects(:boss_bot).id)
+    assert_response :success
+    assert_select "[data-dialog-open-value=true]", count: 0
+  end
+
+  # Create -----------------------------------------------------------------
+
+  test "creating a project saves it for the user and opens it" do
     sign_in_as sub: users(:fiona).hca_id
 
     stub_github(:public) do
@@ -47,18 +89,19 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
     end
 
     project = users(:fiona).projects.order(:id).last
-    assert_redirected_to project_path(project)
+    assert_redirected_to projects_path(project: project.id)
     assert project.cover_image.attached?
     assert_equal "https://github.com/fiona/snake", project.repo_url
 
     follow_redirect!
-    assert_select "[role=status]", text: /Snake Charmer is ready/
-    assert_select "h1", text: "Snake Charmer."
-    assert_select "img.project-hero__cover"
-    assert_select "a[href='https://snake.example.com'][target=_blank][rel~=noopener]", text: /Try the demo/
+    assert_select "li[data-dialog-open-value=true]" do
+      assert_select "button.project-card img.project-cover"
+      assert_select "dialog [role=status]", text: /Snake Charmer is ready/
+      assert_select "[data-reveal-target=extra]", text: /link Hackatime/
+    end
   end
 
-  test "invalid projects re-open the dialog with errors" do
+  test "invalid projects re-open the new-project popup with errors" do
     sign_in_as sub: users(:fiona).hca_id
 
     stub_github(:missing) do
@@ -68,12 +111,12 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_response :unprocessable_content
-    assert_select "[data-dialog-open-value=true]"
-    assert_select "[role=alert]", text: /Fix the fields marked below/
-    assert_select "#project_name[aria-invalid=true][aria-describedby=project_name_error]"
-    assert_select "#project_name_error", text: "Name can't be blank"
-    assert_select "#project_repo_url_error", text: /\AGitHub repo isn.t a public repository/
-    assert_select "#project_repo_url[value='https://github.com/fiona/snake']"
+    assert_select "[data-dialog-open-value=true]", count: 1
+    assert_select "[data-dialog-open-value=true] > header + .project-grid + dialog [role=alert]", text: /Fix the fields marked below/
+    assert_select "#new_project_project_name[aria-invalid=true][aria-describedby=new_project_project_name_error]"
+    assert_select "#new_project_project_name_error", text: "Name can't be blank"
+    assert_select "#new_project_project_repo_url_error", text: /\AGitHub repo isn.t a public repository/
+    assert_select "#new_project_project_repo_url[value='https://github.com/fiona/snake']"
   end
 
   test "people can't create projects for someone else" do
@@ -84,34 +127,7 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
     assert_equal users(:fiona), Project.order(:id).last.user
   end
 
-  test "people can only see their own projects" do
-    sign_in_as sub: users(:fiona).hca_id
-
-    get project_path(projects(:knight_rider))
-    assert_response :success
-    assert_select "h1", text: "Knight Rider."
-    assert_select ".project-hero__nudge", text: /No cover image yet/
-
-    get project_path(projects(:boss_bot))
-    assert_response :not_found
-  end
-
   # Edit -------------------------------------------------------------------
-
-  test "the project page has edit and delete, with the form filled in" do
-    sign_in_as sub: users(:fiona).hca_id
-    project = projects(:knight_rider)
-
-    get project_path(project)
-    assert_select "[data-dialog-open-value=false] button", text: /Edit/
-    assert_select "form[action='#{project_path(project)}'] input[name=_method][value=patch]", count: 1
-    assert_select "#project-form-title", text: "Edit project."
-    assert_select "#project_name[value='Knight Rider']"
-    assert_select "#project_repo_url[value='https://github.com/fiona/knight-rider']"
-    assert_select "button", text: /Save changes/
-    assert_select "dialog form[action='#{project_path(project)}'] input[name=_method][value=delete]", count: 1
-    assert_select "dialog button[autofocus]", text: "Keep it"
-  end
 
   test "owners can edit their project without GitHub being asked again" do
     sign_in_as sub: users(:fiona).hca_id
@@ -122,10 +138,10 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
       assert_empty requested
     end
 
-    assert_redirected_to project_path(project)
+    assert_redirected_to projects_path(project: project.id)
     assert_equal [ "Knight Rider II", "Now with bishops." ], project.reload.values_at(:name, :description)
     follow_redirect!
-    assert_select "[role=status]", text: "Saved."
+    assert_select "li[data-dialog-open-value=true] dialog [role=status]", text: "Saved."
   end
 
   test "changing the repo checks it again" do
@@ -136,20 +152,23 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :unprocessable_content
     assert_equal "https://github.com/fiona/knight-rider", project.reload.repo_url
-    assert_select "[data-dialog-open-value=true]"
-    assert_select "#project_repo_url_error", text: /isn.t a public repository/
+    assert_select "li[data-dialog-open-value=true]"
+    assert_select "#project_#{project.id}_project_repo_url_error", text: /isn.t a public repository/
   end
 
-  test "a failed edit keeps showing the saved project behind the form" do
+  test "a failed edit keeps showing the saved project on the card and title" do
     sign_in_as sub: users(:fiona).hca_id
     project = projects(:knight_rider)
+    id = "project_#{project.id}"
 
     patch project_path(project), params: { project: { name: "" } }
 
     assert_response :unprocessable_content
-    assert_select "h1", text: "Knight Rider."
-    assert_select "#project_name[aria-invalid=true]"
-    assert_select "#project_name_error", text: "Name can't be blank"
+    assert_select ".project-card__name", text: "Knight Rider"
+    assert_select "##{id}_title", text: "Knight Rider"
+    assert_select "##{id}_project_name[aria-invalid=true]"
+    assert_select "##{id}_project_name_error", text: "Name can't be blank"
+    assert_select "[data-dialog-open-value=true]", count: 1
     assert_equal "Knight Rider", project.reload.name
   end
 
@@ -160,9 +179,6 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
     patch project_path(project), params: { project: { cover_image: fixture_file_upload("cover.png", "image/png") } }
     assert project.reload.cover_image.attached?
     first_blob = project.cover_image.blob
-
-    get project_path(project)
-    assert_select "img.cover-drop__preview[alt='Current cover'][src]:not([hidden])"
 
     patch project_path(project), params: { project: { cover_image: fixture_file_upload("cover.webp", "image/webp") } }
     assert_equal "image/webp", project.reload.cover_image.blob.content_type
@@ -179,7 +195,7 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :unprocessable_content
     assert_equal blob, project.reload.cover_image.blob
-    assert_select "#project-cover-error", text: /must be a PNG, JPEG or WEBP/
+    assert_select "#project_#{project.id}_cover_error", text: /must be a PNG, JPEG or WEBP/
   end
 
   test "editing can't move a project to someone else" do
@@ -215,11 +231,13 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
     assert_enqueued_with(job: ActiveStorage::PurgeJob) { delete project_path(project) }
   end
 
-  test "nobody can edit or delete someone else's project" do
+  test "nobody can edit, delete or ship someone else's project" do
     sign_in_as sub: users(:fiona).hca_id
     project = projects(:boss_bot)
 
     patch project_path(project), params: { project: { name: "Pwned" } }
+    assert_response :not_found
+    patch ship_project_path(project), params: { project: { name: "Pwned" } }
     assert_response :not_found
     delete project_path(project)
     assert_response :not_found
@@ -227,67 +245,89 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Boss Bot", project.reload.name
   end
 
-  test "editing and deleting need sign in" do
+  test "editing, deleting and shipping need sign in" do
     patch project_path(projects(:knight_rider)), params: { project: { name: "x" } }
+    assert_redirected_to login_path
+    patch ship_project_path(projects(:knight_rider)), params: { project: { name: "x" } }
     assert_redirected_to login_path
     delete project_path(projects(:knight_rider))
     assert_redirected_to login_path
-    assert Project.exists?(projects(:knight_rider).id)
+    assert_equal "Knight Rider", projects(:knight_rider).reload.name
   end
 
   # Ready to ship? ---------------------------------------------------------
 
-  test "the checklist shows what's missing and keeps Ship! disabled" do
+  test "Ship! is enabled and swaps the note for what's missing" do
     sign_in_as sub: users(:fiona).hca_id
+    id = "project_#{projects(:knight_rider).id}"
 
-    get project_path(projects(:knight_rider))
+    get projects_path
 
-    assert_select "section.ship-card h2", text: "Ready to ship?"
-    assert_select ".ship-card__count", text: /1 of 3 done/
-    assert_select ".ship-list__item", count: 3
-    assert_select ".ship-list__item--met", count: 1
-    assert_select ".ship-list__item--met .ship-list__label", text: "Demo link"
-    assert_select ".ship-list__item:not(.ship-list__item--met) .ship-list__label", text: "Cover image"
-    assert_select ".ship-list__item:not(.ship-list__item--met) .ship-list__label", text: "Linked Hackatime"
-    assert_select ".ship-card__foot button[disabled]", text: "Ship!"
-    assert_select "dialog[aria-labelledby=ship-confirm-title]", count: 0
+    assert_select ".ship-check", count: 0
+    assert_select "button:not([disabled])[data-action='reveal#show']", text: /Ship!/
+    assert_select "##{id}_note [data-reveal-target=default]", text: /Shipping sends it for review/
+    assert_select "##{id}_note [data-reveal-target=extra][hidden]", text: /Finish the requirements before shipping: add a cover image and link Hackatime\./
+    assert_select "dialog[aria-labelledby=ship_#{id}_title]", count: 0
+  end
+
+  test "the new-project popup has no ship parts" do
+    sign_in_as sub: users(:fiona).hca_id
+    get projects_path
+    assert_select "dialog[aria-labelledby=new_project_title] [data-reveal-target]", count: 0
   end
 
   test "a project with everything done can be shipped after confirming" do
     sign_in_as sub: users(:fiona).hca_id
     project = projects(:knight_rider)
     project.cover_image.attach(fixture_file_upload("cover.png", "image/png"))
+    id = "project_#{project.id}"
 
     with_hackatime_linked do
-      get project_path(project)
-      assert_select ".ship-card__count--ready", text: /3 of 3 done/
-      assert_select ".ship-card__foot button:not([disabled])", text: /Ship!/
-      assert_select "dialog[aria-labelledby=ship-confirm-title] form[action='#{ship_project_path(project)}'] button", text: /Ship!/
+      get projects_path
+      assert_select "[data-reveal-target=extra]", count: 0
+      assert_select "button:not([disabled])[data-action='dialog#open']", text: /Ship!/
+      assert_select "dialog[aria-labelledby=ship_#{id}_title]" do
+        assert_select "button[autofocus]", text: "Not yet"
+        assert_select "button[type=submit][form=#{id}_form][formaction='#{ship_project_path(project)}']", text: /Ship it/
+      end
 
-      post ship_project_path(project)
-      assert_redirected_to project_path(project)
+      patch ship_project_path(project), params: { project: { name: "Knight Rider" } }
+      assert_redirected_to projects_path(project: project.id)
       follow_redirect!
-      assert_select "[role=status]", text: /You're ready/
+      assert_select "dialog [role=status]", text: /You're ready/
     end
+  end
+
+  test "shipping saves the form's changes first" do
+    sign_in_as sub: users(:fiona).hca_id
+    project = projects(:knight_rider)
+
+    patch ship_project_path(project), params: { project: { description: "Shipped with bishops." } }
+
+    assert_equal "Shipped with bishops.", project.reload.description
+  end
+
+  test "shipping with invalid changes saves nothing and shows the errors" do
+    sign_in_as sub: users(:fiona).hca_id
+    project = projects(:knight_rider)
+
+    with_hackatime_linked do
+      patch ship_project_path(project), params: { project: { name: "" } }
+    end
+
+    assert_response :unprocessable_content
+    assert_select "#project_#{project.id}_project_name_error", text: "Name can't be blank"
+    assert_equal "Knight Rider", project.reload.name
   end
 
   test "the server refuses to ship an unfinished project, whatever the page says" do
     sign_in_as sub: users(:fiona).hca_id
 
-    post ship_project_path(projects(:knight_rider))
+    patch ship_project_path(projects(:knight_rider)), params: { project: { name: "Knight Rider" } }
 
-    assert_redirected_to project_path(projects(:knight_rider))
+    assert_redirected_to projects_path(project: projects(:knight_rider).id)
     follow_redirect!
-    assert_select "[role=alert]", text: /Finish the checklist/
-  end
-
-  test "nobody can ship someone else's project, or ship signed out" do
-    post ship_project_path(projects(:knight_rider))
-    assert_redirected_to login_path
-
-    sign_in_as sub: users(:fiona).hca_id
-    post ship_project_path(projects(:boss_bot))
-    assert_response :not_found
+    assert_select "dialog [role=alert]", text: /Finish the checklist/
   end
 
   private

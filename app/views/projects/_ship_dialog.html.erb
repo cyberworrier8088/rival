@@ -1,0 +1,24 @@
+<%# locals: (project:, form_id:) -%>
+<%# Submits the project's own form to the ship action, so any unsaved edits
+    are saved on the way. The server checks the requirements again. %>
+<% id = dom_id(project, :ship) %>
+<dialog class="modal modal--small" data-dialog-target="dialog" aria-labelledby="<%= id %>_title"
+        aria-describedby="<%= id %>_body" data-action="click->dialog#closeOnBackdrop">
+  <div class="modal__panel">
+    <header class="modal__head">
+      <h2 class="modal__title" id="<%= id %>_title">Ship <%= project.name %>?</h2>
+      <button type="button" class="modal__close" data-action="dialog#close" aria-label="Close">×</button>
+    </header>
+
+    <p class="modal__body" id="<%= id %>_body">
+      It goes off for review, and you can't change it while it's being reviewed. Any unsaved edits are saved first.
+    </p>
+
+    <div class="modal__actions">
+      <button type="button" class="btn" data-action="dialog#close" autofocus>Not yet</button>
+      <button type="submit" class="btn btn--danger-solid" form="<%= form_id %>" formaction="<%= ship_project_path(project) %>">
+        Ship it <span class="btn__icon" aria-hidden="true">↗</span>
+      </button>
+    </div>
+  </div>
+</dialog>

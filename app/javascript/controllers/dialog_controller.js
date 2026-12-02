@@ -7,6 +7,9 @@ export default class extends Controller {
   static values = { open: Boolean }
 
   connect() {
+    // A page Turbo restored from its cache can hold a dialog that was open
+    // when the snapshot was taken, but no longer as a modal. Start fresh.
+    if (this.dialogTarget.open) this.dialogTarget.close()
     if (this.openValue) this.open()
   }
 
