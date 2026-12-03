@@ -50,5 +50,27 @@ module GithubHelper
   end
 end
 
+module HackatimeHelper
+  # Starts linking Hackatime and comes back from it, with Hackatime's answer
+  # replaced: an Identity, or an exception to raise. Returns the authorize URL.
+  def link_hackatime(identity: Hackatime::Identity.new(uid: "42", trust_level: "green"), token: "hkt-token", project: nil)
+    ENV["HACKATIME_CLIENT_ID"] ||= "hackatime-client"
+    original = Hackatime.method(:link)
+    Hackatime.define_singleton_method(:link) do |_code, code_verifier:|
+      raise identity if identity.is_a?(Exception)
+      [ token, identity ]
+    end
+
+    get new_hackatime_link_path(project:)
+    authorize_url = response.location
+    state = Rack::Utils.parse_query(URI.parse(authorize_url).query)["state"]
+    get hackatime_callback_path, params: { code: "c", state: }
+    authorize_url
+  ensure
+    Hackatime.define_singleton_method(:link, original)
+  end
+end
+
 ActionDispatch::IntegrationTest.include SignInHelper
+ActionDispatch::IntegrationTest.include HackatimeHelper
 ActiveSupport::TestCase.include GithubHelper

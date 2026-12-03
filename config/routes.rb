@@ -25,6 +25,10 @@ Rails.application.routes.draw do
   end
   get "shop" => "shop#index", as: :shop
 
+  # Linking Hackatime (not a way to sign in).
+  get "hackatime/link" => "hackatime_links#new", as: :new_hackatime_link
+  get "hackatime/callback" => "hackatime_links#callback", as: :hackatime_callback
+
   namespace :admin do
     root "dashboard#index"
     resources :users, only: %i[ index show ] do

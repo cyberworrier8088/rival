@@ -89,16 +89,38 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
     end
 
     project = users(:fiona).projects.order(:id).last
-    assert_redirected_to projects_path(project: project.id)
+    assert_redirected_to new_hackatime_link_path(project: project.id), "links Hackatime first"
     assert project.cover_image.attached?
     assert_equal "https://github.com/fiona/snake", project.repo_url
+  end
 
+  test "creating once Hackatime is linked opens the new project" do
+    sign_in_as sub: users(:fiona).hca_id
+    users(:fiona).update!(hackatime_uid: "42", hackatime_access_token: "t")
+
+    stub_github(:public) { post projects_path, params: valid_params(cover_image: fixture_file_upload("cover.png", "image/png")) }
+
+    project = users(:fiona).projects.order(:id).last
+    assert_redirected_to projects_path(project: project.id)
     follow_redirect!
     assert_select "li[data-dialog-open-value=true]" do
       assert_select "button.project-card img.project-cover"
       assert_select "dialog [role=status]", text: /Snake Charmer is ready/
-      assert_select "[data-reveal-target=extra]", text: /link Hackatime/
+      assert_select "[data-reveal-target=extra]", text: /add a demo link/
+      assert_select ".hackatime-slot--linked"
     end
+    assert_select "form#new_project_form:not([data-turbo])"
+  end
+
+  test "without Hackatime the new-project form skips Turbo and each popup offers linking" do
+    sign_in_as sub: users(:fiona).hca_id
+    project = projects(:knight_rider)
+
+    get projects_path
+
+    assert_select "form#new_project_form[data-turbo=false]"
+    assert_select "form#project_#{project.id}_form:not([data-turbo])"
+    assert_select "a[href='#{new_hackatime_link_path(project: project.id)}'][data-turbo=false]", text: "Link"
   end
 
   test "invalid projects re-open the new-project popup with errors" do

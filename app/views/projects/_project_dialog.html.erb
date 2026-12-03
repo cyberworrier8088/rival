@@ -24,7 +24,7 @@
     <% end %>
 
     <%= form_with model: project, id: form_id, namespace: id, class: "project-form",
-                  data: { controller: "cover-upload" } do |f| %>
+                  data: { controller: "cover-upload", turbo: (false unless editing || current_user.hackatime_linked?) } do |f| %>
       <% if project.errors.any? %>
         <p class="project-form__summary" role="alert">
           Almost! Fix the <%= "field".pluralize(project.errors.attribute_names.size) %> marked below<%= " and pick your cover image again" if project.errors.exclude?(:cover_image) && project.attachment_changes.key?("cover_image") %>.
@@ -84,11 +84,22 @@
 
           <div class="field">
             <span class="field__label">Hackatime projects</span>
-            <div class="hackatime-slot">
-              <span class="hackatime-slot__icon" aria-hidden="true">⏱</span>
-              <span class="hackatime-slot__text">Link Hackatime to pick the projects you tracked time on.</span>
-              <span class="hackatime-slot__soon">Soon</span>
-            </div>
+            <% if current_user.hackatime_linked? %>
+              <div class="hackatime-slot hackatime-slot--linked">
+                <span class="hackatime-slot__text">Hackatime is linked. Picking which of its projects count comes soon.</span>
+              </div>
+            <% elsif editing %>
+              <div class="hackatime-slot">
+                <span class="hackatime-slot__text">Link Hackatime so the time you spend on this counts.</span>
+                <%# Off to another site, so Turbo stays out of it. %>
+                <%= link_to "Link", new_hackatime_link_path(project: saved.id), class: "btn btn--sm", data: { turbo: false } %>
+              </div>
+            <% else %>
+              <div class="hackatime-slot">
+                <span class="hackatime-slot__icon" aria-hidden="true">⏱</span>
+                <span class="hackatime-slot__text">After you create this, you'll link Hackatime so your time counts.</span>
+              </div>
+            <% end %>
           </div>
         </div>
       </div>

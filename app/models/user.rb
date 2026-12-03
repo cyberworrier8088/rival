@@ -17,8 +17,13 @@ class User < ApplicationRecord
 
   has_many :projects, dependent: :destroy
 
+  # Linking Hackatime gives us their Hackatime ID and a token that can read
+  # their projects and hours.
+  encrypts :hackatime_access_token
+
   validates :hca_id, presence: true, uniqueness: true
   validate :granted_roles_are_known
+  validates :hackatime_uid, uniqueness: { message: "is already linked to someone else here" }, allow_nil: true
 
   scope :admins, -> { where("granted_roles @> ARRAY[?]::varchar[]", "admin") }
 
@@ -49,6 +54,8 @@ class User < ApplicationRecord
 
   def name = [ first_name, last_name ].compact_blank.join(" ").presence || nickname.presence || email
   def greeting_name = first_name.presence || name
+
+  def hackatime_linked? = hackatime_uid.present? && hackatime_access_token.present?
 
   def role?(role) = granted_roles.include?(role.to_s)
   def admin? = role?(:admin)

@@ -49,8 +49,9 @@ class Project < ApplicationRecord
 
   def ready_to_ship? = ship_requirements.all?(&:met)
 
-  # TODO: real check once Hackatime is connected.
-  def hackatime_linked? = false
+  # For now the owner having linked Hackatime is enough; picking the
+  # Hackatime projects that count comes with hours.
+  delegate :hackatime_linked?, to: :user
 
   private
 

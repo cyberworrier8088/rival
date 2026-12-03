@@ -18,6 +18,10 @@ class ProjectsController < DashboardController
     @new_project = current_user.projects.new(project_params)
 
     if @new_project.save
+      # First project without Hackatime: link it straight away, so hours count
+      # from the start. Hackatime sends them back to this project's popup.
+      return redirect_to new_hackatime_link_path(project: @new_project.id) unless current_user.hackatime_linked?
+
       redirect_to projects_path(project: @new_project.id), notice: "#{@new_project.name} is ready. Good luck!"
     else
       render_page_with_errors
