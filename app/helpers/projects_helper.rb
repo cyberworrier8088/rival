@@ -23,6 +23,11 @@ module ProjectsHelper
     block ? link_to(name, options, &block) : link_to(name, url, options)
   end
 
+  # "3.2 h", or minutes under an hour.
+  def hackatime_duration(seconds)
+    seconds < 3600 ? "#{seconds / 60} min" : "#{number_with_precision(seconds / 3600.0, precision: 1, strip_insignificant_zeros: true)} h"
+  end
+
   # aria-invalid/aria-describedby for a form field, pointing at its error.
   # Goes through the form so the ids match when several forms are on a page.
   def field_aria(form, attribute)

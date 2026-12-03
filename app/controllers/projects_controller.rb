@@ -36,17 +36,23 @@ class ProjectsController < DashboardController
     end
   end
 
-  # Saves whatever is in the form, then ships if every requirement is met.
-  # Shipping itself doesn't exist yet: this only checks, on the server, so
-  # the button in the page can't be trusted.
+  # Saves whatever is in the form, then ships it if every requirement is met.
+  # Everything is checked again here, so the page can't be trusted to.
   def ship
     return render_page_with_errors unless save_changes
 
-    if @form_project.ready_to_ship?
-      redirect_to projects_path(project: @form_project.id), notice: "You're ready! Shipping opens soon, so nothing was sent yet."
-    else
-      redirect_to projects_path(project: @form_project.id), alert: "Finish the checklist before shipping."
-    end
+    back = projects_path(project: @form_project.id)
+    return redirect_to back, alert: "Finish the requirements before shipping." unless @form_project.ready_to_ship?
+
+    Ship.ship!(@form_project)
+    redirect_to back, notice: "Shipped! #{@form_project.name} is in review."
+  rescue Ship::NotShippable => e
+    redirect_to back, alert: e.message
+  rescue Hackatime::Expired
+    redirect_to back, alert: "Hackatime stopped accepting your link, so nothing was shipped. Link it again, then ship."
+  rescue Hackatime::Error => e
+    Rails.logger.warn("[hackatime] #{e.message}")
+    redirect_to back, alert: "Hackatime didn't answer, so nothing was shipped. Try again in a minute."
   end
 
   def destroy
@@ -68,7 +74,7 @@ class ProjectsController < DashboardController
   end
 
   def load_page
-    @projects = current_user.projects.with_attached_cover_image.order(:created_at, :id)
+    @projects = current_user.projects.with_attached_cover_image.includes(:pending_ships).order(:created_at, :id)
     @new_project ||= current_user.projects.new
   end
 
@@ -78,6 +84,6 @@ class ProjectsController < DashboardController
   end
 
   def project_params
-    params.expect(project: %i[ name description demo_url repo_url cover_image ])
+    params.expect(project: [ :name, :description, :demo_url, :repo_url, :cover_image, hackatime_projects: [] ])
   end
 end

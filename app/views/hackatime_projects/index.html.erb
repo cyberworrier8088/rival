@@ -1,0 +1,61 @@
+<%# The Hackatime project picker inside a project's form (see projects/_project_dialog). %>
+<% frame_id = "#{dom_id(@project)}_hackatime" %>
+<% since = Hackatime::START_DATE.to_fs(:long) %>
+<%= turbo_frame_tag frame_id do %>
+  <% if @tracked == :unavailable %>
+    <div class="hackatime-slot">
+      <span class="hackatime-slot__text">Hackatime isn't answering right now.</span>
+      <%= link_to "Try again", hackatime_projects_path(project: @project.id, selected: @selected.presence || [ "" ], refresh: 1), class: "btn btn--sm" %>
+    </div>
+  <% elsif @tracked.nil? %>
+    <div class="hackatime-slot">
+      <span class="hackatime-slot__text">Hackatime stopped accepting your link. Link it again to pick projects.</span>
+      <%= link_to "Link", new_hackatime_link_path(project: @project.id), class: "btn btn--sm", data: { turbo: false } %>
+    </div>
+  <% else %>
+    <% tracked_names = @tracked.map(&:name) %>
+    <%# Picked before, but Hackatime doesn't list them now: shown so they can be unticked. %>
+    <% gone = @selected - tracked_names %>
+    <div class="ht-picker" data-controller="hackatime-picker">
+      <%# Sent even with nothing ticked, so unticking everything saves. %>
+      <input type="hidden" name="project[hackatime_projects][]" value="">
+      <details class="ht-picker__details" data-hackatime-picker-target="details">
+        <summary class="ht-picker__summary" aria-describedby="<%= frame_id %>_hint">
+          <span class="ht-picker__chosen" data-hackatime-picker-target="summary"
+                data-placeholder="<%= @tracked.any? ? "Pick projects" : "No projects yet" %>">
+            <%= @selected.any? ? @selected.join(", ") : (@tracked.any? ? "Pick projects" : "No projects yet") %>
+          </span>
+          <span class="ht-picker__caret" aria-hidden="true">▾</span>
+        </summary>
+        <div class="ht-picker__panel">
+          <% if @tracked.empty? && gone.empty? %>
+            <p class="ht-picker__empty">
+              Nothing on Hackatime since <%= since %> yet. Code with Hackatime running and your project shows up here.
+            </p>
+          <% end %>
+          <% @tracked.each do |tracked| %>
+            <% taken_by = @taken[tracked.name] %>
+            <label class="ht-picker__option<%= " ht-picker__option--taken" if taken_by %>">
+              <input type="checkbox" name="project[hackatime_projects][]" value="<%= tracked.name %>"
+                     <%= "checked" if @selected.include?(tracked.name) %> <%= "disabled" if taken_by %>
+                     data-action="hackatime-picker#update">
+              <span class="ht-picker__name"><%= tracked.name %></span>
+              <span class="ht-picker__meta"><%= taken_by ? "on #{taken_by}" : hackatime_duration(tracked.seconds) %></span>
+            </label>
+          <% end %>
+          <% gone.each do |name| %>
+            <label class="ht-picker__option ht-picker__option--gone">
+              <input type="checkbox" name="project[hackatime_projects][]" value="<%= name %>" checked data-action="hackatime-picker#update">
+              <span class="ht-picker__name"><%= name %></span>
+              <span class="ht-picker__meta">not listed now</span>
+            </label>
+          <% end %>
+        </div>
+      </details>
+      <p class="field__hint" id="<%= frame_id %>_hint">
+        Projects you started on Hackatime since <%= since %>. Save to keep your picks.
+        <%= link_to "Refresh", hackatime_projects_path(project: @project.id, selected: @selected.presence || [ "" ], refresh: 1), class: "ht-picker__refresh" %>
+      </p>
+    </div>
+  <% end %>
+<% end %>

@@ -202,3 +202,9 @@
 }
 
 .admin-details dd a:hover { color: var(--color-accent); }
+
+.admin-ship__links {
+  display: flex;
+  gap: var(--space-3);
+  white-space: nowrap;
+}

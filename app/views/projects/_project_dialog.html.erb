@@ -85,9 +85,14 @@
           <div class="field">
             <span class="field__label">Hackatime projects</span>
             <% if current_user.hackatime_linked? %>
-              <div class="hackatime-slot hackatime-slot--linked">
-                <span class="hackatime-slot__text">Hackatime is linked. Picking which of its projects count comes soon.</span>
-              </div>
+              <%# Hackatime is asked only once the popup opens. After errors, it shows what was ticked. %>
+              <%= turbo_frame_tag "#{id}_hackatime", loading: :lazy,
+                    src: hackatime_projects_path(project: saved.id, selected: (project.hackatime_projects.presence || [ "" ] if project.errors.any?)) do %>
+                <div class="hackatime-slot"><span class="hackatime-slot__text">Asking Hackatime for your projects…</span></div>
+              <% end %>
+              <% if project.errors[:hackatime_projects].any? %>
+                <p class="field__error" role="alert"><%= project.errors.full_messages_for(:hackatime_projects).first %></p>
+              <% end %>
             <% elsif editing %>
               <div class="hackatime-slot">
                 <span class="hackatime-slot__text">Link Hackatime so the time you spend on this counts.</span>
@@ -106,6 +111,7 @@
     <% end %>
 
     <% todo = editing ? saved.ship_requirements.reject(&:met) : [] %>
+    <% in_review = editing && saved.in_review? %>
 
     <div data-controller="reveal">
     <div class="project-dialog__foot">
@@ -119,7 +125,9 @@
       <div class="project-dialog__actions">
         <% if editing %>
           <button type="submit" class="btn" form="<%= form_id %>">Save</button>
-          <% if todo.none? %>
+          <% if in_review %>
+            <button type="button" class="btn" disabled aria-describedby="<%= id %>_note">In review</button>
+          <% elsif todo.none? %>
             <div class="contents" data-controller="dialog">
               <button type="button" class="btn btn--danger-solid" data-action="dialog#open" aria-haspopup="dialog">
                 Ship! <span class="btn__icon btn__icon--nudge" aria-hidden="true">→</span>
@@ -142,8 +150,12 @@
 
     <% if editing %>
       <p class="project-dialog__note" id="<%= id %>_note" aria-live="polite">
-        <span data-reveal-target="default">Shipping sends it for review. You can't change it while it's being reviewed.</span>
-        <% if todo.any? %>
+        <% if in_review %>
+          Shipped! It's in review with the time Hackatime had for it then.
+        <% else %>
+          <span data-reveal-target="default">Shipping sends it for review, with the time Hackatime has for its projects.</span>
+        <% end %>
+        <% if todo.any? && !in_review %>
           <span class="project-dialog__note--alert" data-reveal-target="extra" hidden>
             Finish the requirements before shipping: <%= todo.map(&:todo).to_sentence %>.
           </span>

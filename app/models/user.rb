@@ -16,6 +16,7 @@ class User < ApplicationRecord
   }.freeze
 
   has_many :projects, dependent: :destroy
+  has_many :ships, dependent: :destroy
 
   # Linking Hackatime gives us their Hackatime ID and a token that can read
   # their projects and hours.
@@ -56,6 +57,13 @@ class User < ApplicationRecord
   def greeting_name = first_name.presence || name
 
   def hackatime_linked? = hackatime_uid.present? && hackatime_access_token.present?
+
+  # When Hackatime stops accepting their token (revoked there), so they can
+  # link again. Their projects keep the Hackatime project names they picked.
+  def unlink_hackatime!
+    Hackatime.forget(self)
+    update!(hackatime_uid: nil, hackatime_access_token: nil, hackatime_trust_level: nil, hackatime_linked_at: nil)
+  end
 
   def role?(role) = granted_roles.include?(role.to_s)
   def admin? = role?(:admin)

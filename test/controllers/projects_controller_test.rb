@@ -107,7 +107,7 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
       assert_select "button.project-card img.project-cover"
       assert_select "dialog [role=status]", text: /Snake Charmer is ready/
       assert_select "[data-reveal-target=extra]", text: /add a demo link/
-      assert_select ".hackatime-slot--linked"
+      assert_select "turbo-frame#project_#{project.id}_hackatime[loading=lazy][src='#{hackatime_projects_path(project: project.id)}']"
     end
     assert_select "form#new_project_form:not([data-turbo])"
   end
@@ -288,7 +288,7 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".ship-check", count: 0
     assert_select "button:not([disabled])[data-action='reveal#show']", text: /Ship!/
     assert_select "##{id}_note [data-reveal-target=default]", text: /Shipping sends it for review/
-    assert_select "##{id}_note [data-reveal-target=extra][hidden]", text: /Finish the requirements before shipping: add a cover image and link Hackatime\./
+    assert_select "##{id}_note [data-reveal-target=extra][hidden]", text: /Finish the requirements before shipping: add a cover image and link Hackatime and pick its projects\./
     assert_select "dialog[aria-labelledby=ship_#{id}_title]", count: 0
   end
 
@@ -300,24 +300,68 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
 
   test "a project with everything done can be shipped after confirming" do
     sign_in_as sub: users(:fiona).hca_id
-    project = projects(:knight_rider)
-    project.cover_image.attach(fixture_file_upload("cover.png", "image/png"))
+    project = ready_project
     id = "project_#{project.id}"
 
-    with_hackatime_linked do
-      get projects_path
-      assert_select "[data-reveal-target=extra]", count: 0
-      assert_select "button:not([disabled])[data-action='dialog#open']", text: /Ship!/
-      assert_select "dialog[aria-labelledby=ship_#{id}_title]" do
-        assert_select "button[autofocus]", text: "Not yet"
-        assert_select "button[type=submit][form=#{id}_form][formaction='#{ship_project_path(project)}']", text: /Ship it/
-      end
-
-      patch ship_project_path(project), params: { project: { name: "Knight Rider" } }
-      assert_redirected_to projects_path(project: project.id)
-      follow_redirect!
-      assert_select "dialog [role=status]", text: /You're ready/
+    get projects_path
+    assert_select "[data-reveal-target=extra]", count: 0
+    assert_select "button:not([disabled])[data-action='dialog#open']", text: /Ship!/
+    assert_select "dialog[aria-labelledby=ship_#{id}_title]" do
+      assert_select "button[autofocus]", text: "Not yet"
+      assert_select "button[type=submit][form=#{id}_form][formaction='#{ship_project_path(project)}']", text: /Ship it/
     end
+
+    stub_hackatime_projects([ [ "knight-rider", 7_200 ], [ "knight-rider-web", 1_800 ], [ "other", 60 ] ]) do |calls|
+      assert_difference -> { Ship.count } do
+        patch ship_project_path(project), params: { project: { name: "Knight Rider" } }
+      end
+      assert_includes calls, true, "asks Hackatime afresh for the time"
+    end
+
+    ship = Ship.last
+    assert_equal [ users(:fiona), project, "pending" ], [ ship.user, ship.project, ship.status ]
+    assert_equal [ "Knight Rider", project.description, project.repo_url, project.demo_url ],
+                 ship.values_at(:name, :description, :repo_url, :demo_url)
+    assert_equal [ %w[ knight-rider knight-rider-web ], 9_000 ], ship.values_at(:hackatime_projects, :hackatime_seconds)
+
+    assert_redirected_to projects_path(project: project.id)
+    follow_redirect!
+    assert_select "dialog [role=status]", text: "Shipped! Knight Rider is in review."
+    assert_select ".project-card__badge", text: "In review"
+    assert_select "button[disabled]", text: "In review"
+    assert_select "dialog[aria-labelledby=ship_#{id}_title]", count: 0
+  end
+
+  test "a project can't be shipped twice while it's in review" do
+    sign_in_as sub: users(:fiona).hca_id
+    project = ready_project
+
+    stub_hackatime_projects([ [ "knight-rider", 7_200 ], [ "knight-rider-web", 1_800 ] ]) do
+      patch ship_project_path(project), params: { project: { name: "Knight Rider" } }
+      assert_no_difference -> { Ship.count } do
+        patch ship_project_path(project), params: { project: { name: "Knight Rider" } }
+      end
+    end
+    assert_equal "Knight Rider is already in review.", flash[:alert]
+  end
+
+  test "shipping refuses projects Hackatime no longer lists, and when Hackatime is down" do
+    sign_in_as sub: users(:fiona).hca_id
+    project = ready_project
+
+    stub_hackatime_projects([ [ "knight-rider", 7_200 ] ]) do
+      patch ship_project_path(project), params: { project: { name: "Knight Rider" } }
+    end
+    assert_match(/knight-rider-web isn't on Hackatime as a project started since December 1, 2026 any more/, flash[:alert])
+
+    stub_hackatime_projects(:down) { patch ship_project_path(project), params: { project: { name: "Knight Rider" } } }
+    assert_match(/Hackatime didn't answer, so nothing was shipped/, flash[:alert])
+
+    stub_hackatime_projects(:expired) { patch ship_project_path(project), params: { project: { name: "Knight Rider" } } }
+    assert_match(/Hackatime stopped accepting your link/, flash[:alert])
+    assert_not users(:fiona).reload.hackatime_linked?, "a revoked link is cleared so they can link again"
+
+    assert_equal 0, Ship.count
   end
 
   test "shipping saves the form's changes first" do
@@ -331,15 +375,14 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
 
   test "shipping with invalid changes saves nothing and shows the errors" do
     sign_in_as sub: users(:fiona).hca_id
-    project = projects(:knight_rider)
+    project = ready_project
 
-    with_hackatime_linked do
-      patch ship_project_path(project), params: { project: { name: "" } }
-    end
+    patch ship_project_path(project), params: { project: { name: "" } }
 
     assert_response :unprocessable_content
     assert_select "#project_#{project.id}_project_name_error", text: "Name can't be blank"
     assert_equal "Knight Rider", project.reload.name
+    assert_equal 0, Ship.count
   end
 
   test "the server refuses to ship an unfinished project, whatever the page says" do
@@ -349,16 +392,65 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to projects_path(project: projects(:knight_rider).id)
     follow_redirect!
-    assert_select "dialog [role=alert]", text: /Finish the checklist/
+    assert_select "dialog [role=alert]", text: /Finish the requirements/
+  end
+
+  # Picking Hackatime projects ------------------------------------------------
+
+  test "picking Hackatime projects saves them, and unticking all clears them" do
+    sign_in_as sub: users(:fiona).hca_id
+    link_hackatime!(users(:fiona))
+    project = projects(:knight_rider)
+
+    stub_hackatime_projects([ [ "knight-rider", 7_200 ], [ "other", 60 ] ]) do
+      patch project_path(project), params: { project: { hackatime_projects: [ "", "knight-rider" ] } }
+    end
+    assert_equal [ "knight-rider" ], project.reload.hackatime_projects
+
+    stub_hackatime_projects(:down) do |calls|
+      patch project_path(project), params: { project: { hackatime_projects: [ "" ] } }
+      assert_empty calls, "removing needs no check"
+    end
+    assert_equal [], project.reload.hackatime_projects
+  end
+
+  test "you can't pick a Hackatime project you didn't start since the start date" do
+    sign_in_as sub: users(:fiona).hca_id
+    link_hackatime!(users(:fiona))
+    project = projects(:knight_rider)
+
+    stub_hackatime_projects([ [ "knight-rider", 7_200 ] ]) do
+      patch project_path(project), params: { project: { hackatime_projects: [ "", "old-thing" ] } }
+    end
+
+    assert_response :unprocessable_content
+    assert_select "dialog [role=alert]", text: /old-thing isn't a Hackatime project you started since December 1, 2026/
+    assert_select "turbo-frame#project_#{project.id}_hackatime[src*='selected']"
+    assert_equal [], project.reload.hackatime_projects
+  end
+
+  test "a Hackatime project counts for only one of your projects" do
+    sign_in_as sub: users(:fiona).hca_id
+    link_hackatime!(users(:fiona))
+    other = users(:fiona).projects.new(name: "Other", description: "x", repo_url: "https://github.com/fiona/other", hackatime_projects: [ "knight-rider" ])
+    other.save!(validate: false)
+
+    stub_hackatime_projects([ [ "knight-rider", 7_200 ] ]) do
+      patch project_path(projects(:knight_rider)), params: { project: { hackatime_projects: [ "knight-rider" ] } }
+    end
+
+    assert_response :unprocessable_content
+    assert_select "dialog [role=alert]", text: /knight-rider already counts for another of your projects/
   end
 
   private
 
-  def with_hackatime_linked
-    original = Project.instance_method(:hackatime_linked?)
-    Project.send(:define_method, :hackatime_linked?) { true }
-    yield
-  ensure
-    Project.send(:define_method, :hackatime_linked?, original)
+  # Knight Rider with a cover, a demo link, and Hackatime projects picked.
+  def ready_project
+    link_hackatime!(users(:fiona))
+    projects(:knight_rider).tap do |project|
+      project.cover_image.attach(fixture_file_upload("cover.png", "image/png"))
+      project.update_columns(hackatime_projects: %w[ knight-rider knight-rider-web ])
+    end
   end
 end

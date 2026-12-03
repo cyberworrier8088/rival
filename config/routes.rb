@@ -28,6 +28,8 @@ Rails.application.routes.draw do
   # Linking Hackatime (not a way to sign in).
   get "hackatime/link" => "hackatime_links#new", as: :new_hackatime_link
   get "hackatime/callback" => "hackatime_links#callback", as: :hackatime_callback
+  # The Hackatime project picker in a project's popup (a lazy Turbo frame).
+  get "hackatime/projects" => "hackatime_projects#index", as: :hackatime_projects
 
   namespace :admin do
     root "dashboard#index"
@@ -35,5 +37,6 @@ Rails.application.routes.draw do
       post :promote, on: :member
     end
     resources :projects, only: %i[ index show ]
+    resources :ships, only: :index
   end
 end

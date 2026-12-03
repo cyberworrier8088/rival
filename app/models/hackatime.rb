@@ -1,13 +1,17 @@
 require "net/http"
 
-# Client for Hackatime's OAuth (https://hackatime.hackclub.com/docs/oauth/oauth-apps).
-# Linking only for now: builds the authorize URL (with PKCE), swaps the code
-# for a token and asks who it belongs to. Tokens are long-lived (no refresh).
+# Client for Hackatime (https://hackatime.hackclub.com/docs/oauth/oauth-apps).
+# Linking: builds the authorize URL (with PKCE), swaps the code for a token
+# and asks who it belongs to. Tokens are long-lived (no refresh). Then lists
+# the projects someone started since START_DATE, with the token.
 module Hackatime
   SITE = "https://hackatime.hackclub.com".freeze
   AUTHORIZE_URL = "#{SITE}/oauth/authorize".freeze
   TOKEN_URL = "#{SITE}/oauth/token".freeze
   ME_URL = "#{SITE}/api/v1/authenticated/me".freeze
+  PROJECTS_URL = "#{SITE}/api/v1/authenticated/projects".freeze
+  # Only projects started on or after this day count (UTC).
+  START_DATE = Date.new(2026, 12, 1)
   DEFAULT_REDIRECT_URI = "http://localhost:3000/hackatime/callback".freeze
   # `read` is for listing projects and hours later.
   SCOPES = %w[ profile read ].freeze
@@ -16,7 +20,14 @@ module Hackatime
   # "yellow", "blue", "green", or nil if it didn't say).
   Identity = Data.define(:uid, :trust_level)
 
+  # A project on Hackatime and the time logged on it.
+  TrackedProject = Data.define(:name, :seconds) do
+    def hours = (seconds / 3600.0).round(1)
+  end
+
   class Error < StandardError; end
+  # Hackatime stopped accepting the token (revoked on their side): link again.
+  class Expired < Error; end
 
   module_function
 
@@ -71,12 +82,47 @@ module Hackatime
   def identity(token)
     uri = URI(ME_URL)
     response = http(uri) { it.get(uri.request_uri, "Authorization" => "Bearer #{token}", "Accept" => "application/json") }
+    raise Expired if response.is_a?(Net::HTTPUnauthorized)
     raise Error, "Couldn't read the Hackatime account (HTTP #{response.code})" unless response.is_a?(Net::HTTPSuccess)
 
     me = JSON.parse(response.body)
     raise Error, "Hackatime didn't say who the account is" if me["id"].blank?
 
     Identity.new(uid: me["id"].to_s, trust_level: me.dig("trust_factor", "trust_level").presence&.to_s)
+  rescue JSON::ParserError
+    raise Error, "Hackatime returned invalid JSON"
+  end
+
+  # The projects they started on or after START_DATE, most time first. Asked
+  # twice: everything they've logged, and what they'd logged before the start,
+  # so a project with any time before then is left out. Cached for a few
+  # minutes; `refresh` asks again.
+  def projects(user, refresh: false)
+    raise Expired unless user.hackatime_linked?
+
+    Rails.cache.fetch([ "hackatime/projects", user.hackatime_uid, START_DATE ], expires_in: 5.minutes, force: refresh) do
+      token = user.hackatime_access_token
+      started_before = tracked_projects(token, end_date: START_DATE.iso8601).to_set(&:name)
+      tracked_projects(token).reject { started_before.include?(it.name) || it.seconds <= 0 }
+    end
+  rescue Expired
+    user.unlink_hackatime! # so they're asked to link again
+    raise
+  end
+
+  def forget(user) = Rails.cache.delete([ "hackatime/projects", user.hackatime_uid, START_DATE ])
+
+  def tracked_projects(token, **filters)
+    uri = URI(PROJECTS_URL)
+    uri.query = URI.encode_www_form(filters) if filters.any?
+    response = http(uri) { it.get(uri.request_uri, "Authorization" => "Bearer #{token}", "Accept" => "application/json") }
+    raise Expired if response.is_a?(Net::HTTPUnauthorized)
+    raise Error, "Couldn't list Hackatime projects (HTTP #{response.code})" unless response.is_a?(Net::HTTPSuccess)
+
+    Array(JSON.parse(response.body)["projects"]).filter_map do |project|
+      name = project["name"].to_s
+      TrackedProject.new(name:, seconds: project["total_seconds"].to_i) if name.present?
+    end
   rescue JSON::ParserError
     raise Error, "Hackatime returned invalid JSON"
   end

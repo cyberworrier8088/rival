@@ -15,4 +15,10 @@
       <span class="admin-link__meta"><%= pluralize(@project_count, "project") %> started</span>
     <% end %>
   </li>
+  <li>
+    <%= link_to admin_ships_path, class: "admin-link" do %>
+      <span class="admin-link__title">Ships <span class="btn__icon btn__icon--nudge" aria-hidden="true">→</span></span>
+      <span class="admin-link__meta"><%= pluralize(@pending_ship_count, "ship") %> in review</span>
+    <% end %>
+  </li>
 </ul>

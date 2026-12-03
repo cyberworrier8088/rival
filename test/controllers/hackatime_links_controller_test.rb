@@ -40,7 +40,7 @@ class HackatimeLinksControllerTest < ActionDispatch::IntegrationTest
 
     follow_redirect!
     assert_select "dialog [role=status]", text: /Hackatime is linked/
-    assert_select ".hackatime-slot--linked"
+    assert_select "turbo-frame#project_#{project.id}_hackatime"
   end
 
   test "someone else's project isn't a place to come back to" do

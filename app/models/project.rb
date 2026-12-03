@@ -3,11 +3,14 @@ class Project < ApplicationRecord
   COVER_MAX_SIZE = 10.megabytes
   NAME_MAX_LENGTH = 80
   DESCRIPTION_MAX_LENGTH = 2_000
+  HACKATIME_PROJECTS_MAX = 20
 
   # One line of the "Ready to ship?" checklist.
   ShipRequirement = Data.define(:key, :label, :met, :todo)
 
   belongs_to :user
+  has_many :ships, dependent: :nullify # ships are snapshots and outlive it
+  has_many :pending_ships, -> { pending }, class_name: "Ship", inverse_of: :project
 
   has_one_attached :cover_image do |attachable|
     # Resized to fit, never cropped: screenshots come in every shape and
@@ -20,6 +23,8 @@ class Project < ApplicationRecord
   normalizes :description, with: ->(value) { value.strip }
   normalizes :repo_url, with: ->(value) { GithubRepo.parse(value)&.url || value.strip }
   normalizes :demo_url, with: ->(value) { normalize_web_url(value) }
+  # From the form's checkboxes, which send a blank so unticking them all works.
+  normalizes :hackatime_projects, with: ->(names) { Array(names).map { it.to_s.strip }.compact_blank.uniq }
 
   validates :name, presence: true, length: { maximum: NAME_MAX_LENGTH }
   validates :description, presence: true, length: { maximum: DESCRIPTION_MAX_LENGTH }
@@ -27,6 +32,8 @@ class Project < ApplicationRecord
   validate :repo_url_is_a_public_github_repo, if: -> { repo_url.present? && will_save_change_to_repo_url? }
   validate :demo_url_is_a_web_address, if: -> { demo_url.present? }
   validate :cover_image_is_an_acceptable_image, if: -> { cover_image.attached? }
+  validates :hackatime_projects, length: { maximum: HACKATIME_PROJECTS_MAX, message: "can be at most %{count}" }
+  validate :hackatime_projects_are_theirs_to_pick, if: -> { will_save_change_to_hackatime_projects? }
 
   def self.normalize_web_url(value)
     value = value.strip
@@ -36,6 +43,9 @@ class Project < ApplicationRecord
 
   def repo = GithubRepo.parse(repo_url)
 
+  # Shipped and waiting for review. Uses pending_ships when preloaded.
+  def in_review? = pending_ships.loaded? ? pending_ships.any? : pending_ships.exists?
+
   # What a project needs before it can ship. The page and the server both use
   # this, so the Ship button can't be enabled by editing the HTML. `todo`
   # finishes the sentence "Before shipping, ...".
@@ -43,14 +53,13 @@ class Project < ApplicationRecord
     [
       ShipRequirement.new(:cover_image, "Cover image", cover_image.attached?, "add a cover image"),
       ShipRequirement.new(:demo_url, "Demo link", demo_url.present?, "add a demo link"),
-      ShipRequirement.new(:hackatime, "Linked Hackatime", hackatime_linked?, "link Hackatime")
+      ShipRequirement.new(:hackatime, "Hackatime projects", hackatime_linked? && hackatime_projects.any?,
+                          hackatime_linked? ? "pick its Hackatime projects" : "link Hackatime and pick its projects")
     ]
   end
 
   def ready_to_ship? = ship_requirements.all?(&:met)
 
-  # For now the owner having linked Hackatime is enough; picking the
-  # Hackatime projects that count comes with hours.
   delegate :hackatime_linked?, to: :user
 
   private
@@ -65,6 +74,24 @@ class Project < ApplicationRecord
   rescue GithubRepo::Unavailable => e
     Rails.logger.warn("[github] couldn't check #{repo_url}: #{e.message}")
     errors.add(:repo_url, "couldn't be checked because GitHub didn't answer. Try again in a moment.")
+  end
+
+  # Only names newly picked are checked, so one Hackatime stopped listing
+  # doesn't block saving anything else (shipping checks them all again).
+  def hackatime_projects_are_theirs_to_pick
+    added = hackatime_projects - hackatime_projects_was.to_a
+    return if added.empty?
+
+    taken = user.projects.where.not(id: id).where("hackatime_projects && ARRAY[?]::varchar[]", added).pluck(:hackatime_projects).flatten & added
+    errors.add(:hackatime_projects, "#{taken.to_sentence} already counts for another of your projects") if taken.any?
+
+    unknown = added - Hackatime.projects(user).map(&:name)
+    errors.add(:hackatime_projects, "#{unknown.to_sentence} isn't a Hackatime project you started since #{Hackatime::START_DATE.to_fs(:long)}") if unknown.any?
+  rescue Hackatime::Expired
+    errors.add(:hackatime_projects, "couldn't be checked: Hackatime stopped accepting your link. Link it again")
+  rescue Hackatime::Error => e
+    Rails.logger.warn("[hackatime] #{e.message}")
+    errors.add(:hackatime_projects, "couldn't be checked because Hackatime didn't answer. Try again in a moment")
   end
 
   def demo_url_is_a_web_address

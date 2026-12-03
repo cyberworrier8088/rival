@@ -71,6 +71,34 @@ module HackatimeHelper
   end
 end
 
+module HackatimeProjectsHelper
+  # Marks the user as linked to Hackatime.
+  def link_hackatime!(user, uid: "hk-#{user.id}")
+    user.update!(hackatime_uid: uid, hackatime_access_token: "token-#{uid}")
+  end
+
+  # Answers Hackatime.projects without the network: a list of
+  # [name, seconds], :expired or :down. Yields how many times it was asked.
+  def stub_hackatime_projects(answer)
+    calls = []
+    original = Hackatime.method(:projects)
+    Hackatime.define_singleton_method(:projects) do |user, refresh: false|
+      calls << refresh
+      case answer
+      when :expired
+        user.unlink_hackatime!
+        raise Hackatime::Expired
+      when :down then raise Hackatime::Error, "test"
+      else answer.map { |name, seconds| Hackatime::TrackedProject.new(name:, seconds:) }
+      end
+    end
+    yield calls
+  ensure
+    Hackatime.define_singleton_method(:projects, original)
+  end
+end
+
+ActiveSupport::TestCase.include HackatimeProjectsHelper
 ActionDispatch::IntegrationTest.include SignInHelper
 ActionDispatch::IntegrationTest.include HackatimeHelper
 ActiveSupport::TestCase.include GithubHelper
