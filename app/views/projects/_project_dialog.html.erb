@@ -56,7 +56,7 @@
         </div>
 
         <div class="project-form__column">
-          <div class="field">
+          <div class="field" data-onboarding="cover">
             <span class="field__label" id="<%= id %>_cover_label">Cover Image</span>
             <label class="cover-drop<%= " cover-drop--filled" if current_cover %>" data-cover-upload-target="drop">
               <%= f.file_field :cover_image,
@@ -82,7 +82,7 @@
             </p>
           </div>
 
-          <div class="field">
+          <div class="field" data-onboarding="hackatime">
             <span class="field__label">Hackatime projects</span>
             <% if current_user.hackatime_linked? %>
               <%# Hackatime is asked only once the popup opens. After errors, it shows what was ticked. %>
@@ -141,7 +141,7 @@
           <% end %>
         <% else %>
           <button type="button" class="btn" data-action="dialog#close">Cancel</button>
-          <button type="submit" class="btn btn--primary" form="<%= form_id %>">
+          <button type="submit" class="btn btn--primary" form="<%= form_id %>" data-onboarding="create">
             Create project <span class="btn__icon btn__icon--nudge" aria-hidden="true">→</span>
           </button>
         <% end %>

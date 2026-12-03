@@ -6,7 +6,8 @@
     <h1 class="dashboard__title">Hey, <%= current_user.greeting_name %>.</h1>
     <p class="projects__lede">
       You have <%= pluralize(@projects.size, "project") %>.
-      <button type="button" class="projects__lede-action" data-action="dialog#open" aria-haspopup="dialog">Want to start a new one?</button>
+      <button type="button" class="projects__lede-action" data-action="dialog#open" aria-haspopup="dialog"
+              data-onboarding="new-project">Want to start a new one?</button>
     </p>
   </header>
 
@@ -20,7 +21,8 @@
       </li>
     <% end %>
     <li>
-      <button type="button" class="project-card project-card--new" data-action="dialog#open" aria-haspopup="dialog">
+      <button type="button" class="project-card project-card--new" data-action="dialog#open" aria-haspopup="dialog"
+              data-onboarding="new-project">
         <span class="project-card__plus" aria-hidden="true">+</span>
         <span class="project-card__new-label">New project</span>
       </button>

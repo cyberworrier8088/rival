@@ -19,6 +19,15 @@
   src: url("instrument-serif-v5-latin-italic.woff2") format("woff2");
 }
 
+/* Upright, for Mr. P's speech (shared/_onboarding). */
+@font-face {
+  font-family: "Instrument Serif";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("instrument-serif-v5-latin-regular.woff2") format("woff2");
+}
+
 /* ==========================================================================
    Design tokens
    ========================================================================== */

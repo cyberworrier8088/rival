@@ -56,6 +56,8 @@ class User < ApplicationRecord
   def name = [ first_name, last_name ].compact_blank.join(" ").presence || nickname.presence || email
   def greeting_name = first_name.presence || name
 
+  def onboarding_finished? = onboarding_finished_at.present?
+
   def hackatime_linked? = hackatime_uid.present? && hackatime_access_token.present?
 
   # When Hackatime stops accepting their token (revoked there), so they can

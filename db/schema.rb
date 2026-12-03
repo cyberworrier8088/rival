@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_03_022450) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_03_041824) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -90,6 +90,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_022450) do
     t.text "hackatime_access_token"
     t.string "hackatime_trust_level"
     t.datetime "hackatime_linked_at"
+    t.datetime "onboarding_finished_at"
     t.index ["email"], name: "index_users_on_email"
     t.index ["granted_roles"], name: "index_users_on_granted_roles", using: :gin
     t.index ["hackatime_uid"], name: "index_users_on_hackatime_uid", unique: true

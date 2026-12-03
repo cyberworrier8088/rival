@@ -1,0 +1,236 @@
+/* ==========================================================================
+   Mr. P's tour (shared/_onboarding, onboarding_controller.js): a speech box
+   at the bottom with Mr. P peeking over it, and a ring on whatever he wants
+   clicked.
+   ========================================================================== */
+
+.guide[hidden] { display: none; }
+
+.guide__scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background:
+    radial-gradient(rgb(17 17 17 / 0.22) 1px, transparent 1.4px) 0 0 / 6px 6px,
+    rgb(251 250 246 / 0.7);
+}
+
+.guide__scrim[hidden] { display: none; }
+
+.guide__box {
+  position: fixed;
+  right: 0;
+  bottom: var(--space-4);
+  left: 0;
+  z-index: 2147483647; /* over everything, popups included */
+  width: min(100% - 2 * var(--space-4), 54rem);
+  margin-inline: auto;
+  color: var(--color-ink);
+}
+
+.guide__panel {
+  position: relative;
+  z-index: 1;
+  padding: var(--space-4) var(--space-5) var(--space-3);
+  border: var(--border);
+  border-radius: 22px;
+  background: var(--color-surface);
+  box-shadow: 6px 6px 0 var(--color-ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .guide__box { animation: guide-in 360ms var(--ease-out); }
+  .guide--leaving .guide__box { animation: guide-out 220ms ease-in forwards; }
+}
+
+@keyframes guide-in {
+  from { opacity: 0; transform: translateY(24px); }
+}
+
+@keyframes guide-out {
+  to { opacity: 0; transform: translateY(24px); }
+}
+
+/* Mr. P stands behind the box, peeking over its top edge. */
+.guide__mascot {
+  position: absolute;
+  bottom: calc(100% - 26px);
+  left: var(--space-5);
+  width: 76px;
+  pointer-events: none;
+}
+
+.guide__mr-p {
+  display: block;
+  width: 100%;
+  height: auto;
+  transform-origin: 50% 100%;
+}
+
+.guide__spark {
+  position: absolute;
+  top: -4px;
+  left: -30px;
+  width: 34px;
+  color: var(--color-ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .guide--talking .guide__mr-p { animation: guide-bob 420ms ease-in-out infinite alternate; }
+  .guide--talking .guide__spark { animation: guide-spark 420ms ease-in-out infinite alternate; }
+}
+
+@keyframes guide-bob {
+  from { transform: translateY(0) rotate(-1.5deg); }
+  to { transform: translateY(-5px) rotate(1.5deg); }
+}
+
+@keyframes guide-spark {
+  from { opacity: 0.35; transform: translate(2px, 2px); }
+  to { opacity: 1; transform: none; }
+}
+
+.guide__text {
+  min-height: 2.6em;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 1.05rem + 0.8vw, 1.65rem);
+  font-style: normal;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.guide__text em { font-style: italic; }
+.guide__text strong { font-weight: 400; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+
+.guide__text a {
+  color: var(--color-accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.guide__choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-5);
+  margin-top: var(--space-1);
+}
+
+.guide__choices[hidden] { display: none; }
+
+/* Plain words you pick, like the rest of what Mr. P says. */
+.guide__choice {
+  padding: var(--space-1) 0;
+  border: 0;
+  background: none;
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 1.05rem + 0.8vw, 1.65rem);
+  line-height: 1.3;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-decoration-color: transparent;
+  text-underline-offset: 5px;
+  transition: color var(--duration-fast) var(--ease-out), text-decoration-color var(--duration-fast) var(--ease-out);
+}
+
+.guide__choice:hover,
+.guide__choice:focus-visible {
+  outline: none;
+  color: var(--color-accent);
+  text-decoration-color: currentColor;
+}
+
+.guide__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  margin-top: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.guide__skip,
+.guide__next {
+  padding: var(--space-1) 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.guide__skip {
+  color: var(--color-muted);
+  white-space: nowrap;
+  font-size: var(--text-xs);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.guide__skip:hover { color: var(--color-ink); }
+
+.guide__hint {
+  margin-left: auto;
+  color: var(--color-accent);
+  font-weight: 700;
+}
+
+.guide__hint[hidden],
+.guide__next[hidden] { display: none; }
+
+.guide__next {
+  margin-left: auto;
+  color: var(--color-muted);
+  font-weight: 700;
+}
+
+.guide__hint:not([hidden]) + .guide__next { margin-left: 0; }
+
+.guide__next:hover:not(:disabled),
+.guide__next:focus-visible { color: var(--color-ink); }
+
+.guide__next:disabled { cursor: not-allowed; opacity: 0.35; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .guide__next:not(:disabled) { animation: guide-nudge 1.4s ease-in-out infinite; }
+}
+
+@keyframes guide-nudge {
+  50% { transform: translateX(3px); }
+}
+
+/* What Mr. P wants clicked or filled in. */
+.guide-spot {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .guide-spot { animation: guide-spot 1.3s ease-in-out infinite; }
+}
+
+@keyframes guide-spot {
+  50% { outline-offset: 8px; outline-color: rgb(236 55 80 / 0.45); }
+}
+
+/* Mr. P always sits over everything at the bottom of the screen, popups
+   included (he's moved into the open popup, since nothing outside a modal
+   <dialog> can show over it). The popup keeps its size and place under him;
+   it just gets room at the end to scroll its last part up past him. */
+.modal--guided .modal__panel::after {
+  content: "";
+  display: block;
+  height: calc(var(--guide-h, 9rem) + var(--guide-head));
+}
+
+:root { --guide-head: 4.25rem; }
+
+@media (max-width: 640px) {
+  :root { --guide-head: 3rem; }
+
+  .guide__foot { gap: var(--space-1) var(--space-3); }
+  .guide__panel { padding: var(--space-3) var(--space-4) var(--space-2); }
+  .guide__mascot { left: var(--space-4); width: 58px; }
+  .guide__spark { left: -24px; width: 26px; }
+}

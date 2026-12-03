@@ -17,5 +17,8 @@
       <% end %>
       <%= yield %>
     </main>
+    <% unless current_user.onboarding_finished? %>
+      <%= render "shared/onboarding" %>
+    <% end %>
   </body>
 </html>

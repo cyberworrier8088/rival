@@ -24,6 +24,7 @@ Rails.application.routes.draw do
     patch :ship, on: :member
   end
   get "shop" => "shop#index", as: :shop
+  resource :onboarding, only: :update
 
   # Linking Hackatime (not a way to sign in).
   get "hackatime/link" => "hackatime_links#new", as: :new_hackatime_link

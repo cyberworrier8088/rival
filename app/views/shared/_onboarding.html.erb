@@ -1,0 +1,105 @@
+<%# Mr. P's tour for new people, on every signed-in page until it's done or
+    skipped (OnboardingsController). onboarding_controller.js runs it; each
+    <template> is one thing he says. Edit the words freely, but keep the
+    data-line names. %>
+<div class="guide" data-controller="onboarding" hidden
+     data-onboarding-user-value="<%= current_user.id %>"
+     data-onboarding-page-value="<%= controller_path %>"
+     data-onboarding-has-projects-value="<%= current_user.projects.exists? %>"
+     data-onboarding-url-value="<%= onboarding_path %>">
+  <div class="guide__scrim" hidden></div>
+
+  <section class="guide__box" aria-label="Mr. P, your guide">
+    <div class="guide__mascot" aria-hidden="true">
+      <%= image_tag "mr-p.svg", alt: "", class: "guide__mr-p", width: 76, height: 100 %>
+    </div>
+    <div class="guide__panel">
+      <p class="guide__text" aria-live="polite"></p>
+      <div class="guide__choices" hidden></div>
+      <div class="guide__foot">
+        <button type="button" class="guide__skip">skip the tour</button>
+        <span class="guide__hint" hidden></span>
+        <button type="button" class="guide__next">...next</button>
+      </div>
+    </div>
+  </section>
+
+  <%# Intro %>
+  <template data-line="hello">
+    Hey <%= current_user.greeting_name %>! I'm <em>Mr. P</em>, your one and only guide to Hack Club's Rival.
+  </template>
+  <template data-line="deal">
+    Here's the deal: you build bots that play games, and we ship you cool prizes for the time you put in.
+  </template>
+  <template data-line="bots" data-choices="At least one|Nope, never|All the time">
+    Before we begin, have you ever made a bot before?
+  </template>
+  <template data-line="bots-0">
+    Perfect! This is a great chance to make more and learn some new tricks along the way.
+  </template>
+  <template data-line="bots-1">
+    That's completely okay! Start with something small, like a tic-tac-toe bot that uses
+    <%= external_link_to "minimax", "https://en.wikipedia.org/wiki/Minimax" %>. It's where lots of bot makers begin.
+  </template>
+  <template data-line="bots-2">
+    Well well well, look who's here. Shoot for the stars and go for the best prizes in the shop!
+  </template>
+  <template data-line="has-projects">
+    Looks like you've already started a project, so let's skip ahead.
+  </template>
+
+  <%# Making the first project %>
+  <template data-line="create" data-hint="click the + card">
+    Now let's make your first project. Click the <strong>New project</strong> card to start one.
+  </template>
+  <template data-line="form-name" data-hint="type a name to go on">
+    First, give it a <strong>name</strong>. Something short that people will remember. Don't worry, you can edit it later.
+  </template>
+  <template data-line="form-description" data-hint="write a line to go on">
+    Now tell people <strong>what you're making</strong>. A sentence or two is plenty: which game, and how your bot plays it.
+  </template>
+  <template data-line="form-repo" data-hint="paste a link to go on">
+    Next, the <strong>GitHub repo</strong> your code lives in. It has to be public so reviewers can read it.
+    No repo yet? Make an empty one and paste its link.
+  </template>
+  <template data-line="form-demo">
+    A <strong>demo link</strong> lets people try your bot. Skip it for now if you like, but you'll need one before you ship.
+  </template>
+  <template data-line="form-cover">
+    The <strong>cover image</strong> is the first thing people see. A screenshot is perfect.
+    It's fine to add it later, as long as it's there before you ship.
+  </template>
+  <% if current_user.hackatime_linked? %>
+    <template data-line="form-hackatime">
+      These are your <strong>Hackatime projects</strong>. Tick the ones you build this bot in, so your hours count.
+      Nothing here yet? Pick them later, once you've coded a bit.
+    </template>
+  <% else %>
+    <template data-line="form-hackatime">
+      <strong>Hackatime</strong> tracks the time you spend coding, and that's how your hours get counted.
+      When you create this, I'll send you over to link it. Come straight back!
+    </template>
+  <% end %>
+  <template data-line="form-create" data-hint="click Create project">
+    That's all for now. Hit <strong>Create project</strong> when you're ready!
+  </template>
+
+  <%# After it's made %>
+  <template data-line="created">
+    Ta-da! <strong data-slot="project">Your project</strong> is saved. Once it has a cover, a demo and some hours,
+    come back here and hit <strong>Ship!</strong>
+  </template>
+  <template data-line="go-shop" data-hint="click Shop">
+    One last stop. Let's go see what all those hours are for: click <strong>Shop</strong> in the menu.
+  </template>
+  <template data-line="go-projects" data-hint="click Projects">
+    Psst, we're not done yet! Head back to <strong>Projects</strong> and let's make your first one.
+  </template>
+  <template data-line="shop">
+    This is the shop! Every hour you code earns you one <strong>pawn</strong>, and you can trade pawns
+    for anything in here. It's all totally free.
+  </template>
+  <template data-line="done" data-next="let's go!">
+    With that, you're all set. I can't wait to see what you build...
+  </template>
+</div>
