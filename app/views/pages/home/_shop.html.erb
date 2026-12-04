@@ -1,0 +1,35 @@
+<%# locals: (items:) -%>
+<%#
+  An endless belt of what's in the shop. One "lap" repeats the items until
+  it's wide enough to fill a screen; the lap is drawn twice and the belt slides
+  by exactly one lap, so the loop has no seam. The second copy is only there
+  for the eye, so it's hidden from screen readers.
+%>
+<% lap = items * (ShopHelper::CAROUSEL_MIN_CARDS.fdiv(items.size)).ceil %>
+<section class="shop-preview" id="shop" aria-labelledby="shop-title">
+  <div class="container">
+    <%= render "shared/section_heading", title: "The shop", id: "shop-title" %>
+  </div>
+
+  <div class="shop-preview__belt">
+    <%= tag.div class: "shop-preview__track", style: "--cards: #{lap.size}" do %>
+      <% 2.times do |copy| %>
+        <%= tag.ul class: "shop-preview__lap", role: "list", aria: { hidden: copy.positive? || nil } do %>
+          <% lap.each do |item| %>
+            <li class="shop-preview__card">
+              <div class="shop-preview__picture">
+                <% if item.image.attached? %>
+                  <%= image_tag item.image.variant(:card), alt: "", loading: "lazy", decoding: "async", class: "shop-preview__image" %>
+                <% else %>
+                  <%= pawn_icon class: "shop-preview__placeholder", alt: "" %>
+                <% end %>
+              </div>
+              <p class="shop-preview__name"><%= item.name %></p>
+              <%= pawn_amount item.price, class: "shop-preview__price" %>
+            </li>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+</section>

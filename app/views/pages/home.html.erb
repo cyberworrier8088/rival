@@ -2,4 +2,5 @@
 
 <%= render "pages/home/hero" %>
 <%= render "pages/home/how_it_works" %>
+<%= render "pages/home/shop", items: @shop_items if @shop_items.any? %>
 <%= render "pages/home/faq" %>

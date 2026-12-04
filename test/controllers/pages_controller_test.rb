@@ -144,4 +144,24 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
   test "card keys must be safe for element ids" do
     assert_raises(ArgumentError) { CardDeckHelper::Card.new(key: "bad key\"", label: "Bad") }
   end
+
+  test "the shop belt shows available items, looped, with the copy hidden from screen readers" do
+    ShopItem.create!(name: "Pi", description: "A computer.", price: 40, category: "hardware")
+    ShopItem.create!(name: "Secret", description: "Hidden.", price: 1, category: "swag", available: false)
+
+    get root_path
+
+    assert_select "#how-it-works + #shop" do
+      assert_select ".shop-preview__lap", count: 2
+      assert_select ".shop-preview__lap:not([aria-hidden]) .shop-preview__card", count: ShopHelper::CAROUSEL_MIN_CARDS
+      assert_select ".shop-preview__lap[aria-hidden=true]", count: 1
+      assert_select ".shop-preview__name", text: "Pi", minimum: 1
+      assert_select ".shop-preview__name", text: "Secret", count: 0
+    end
+  end
+
+  test "no shop section while the shop is empty" do
+    get root_path
+    assert_select "#shop", count: 0
+  end
 end

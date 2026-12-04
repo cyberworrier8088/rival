@@ -1,0 +1,115 @@
+/* ==========================================================================
+   Shop preview (pages/home/_shop): an endless belt of shop items.
+   ========================================================================== */
+
+.shop-preview {
+  --card-width: 13.5rem;
+  --card-gap: var(--space-5);
+  --seconds-per-card: 3.5s;
+
+  padding-block: var(--section-gap) 0;
+  scroll-margin-top: var(--space-4);
+  overflow: hidden; /* the belt runs edge to edge */
+}
+
+.shop-preview__pawn { width: 1.3em; height: 1.3em; vertical-align: -0.25em; }
+
+/* Fades the cards in and out at the screen edges. */
+.shop-preview__belt {
+  mask: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+}
+
+.shop-preview__track {
+  display: flex;
+  width: max-content;
+  /* Room for the hard shadows and the hover lift, which the mask would clip. */
+  padding-block: var(--space-2) var(--space-4);
+}
+
+.shop-preview__lap {
+  display: flex;
+  gap: var(--card-gap);
+  margin: 0;
+  padding: 0 var(--card-gap) 0 0; /* the gap between the two laps */
+  list-style: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .shop-preview__track {
+    animation: shop-preview-belt calc(var(--cards) * var(--seconds-per-card)) linear infinite;
+  }
+
+  /* Hold still to read, or to pick something out. */
+  .shop-preview__belt:hover .shop-preview__track { animation-play-state: paused; }
+}
+
+/* One lap is exactly half the track, so -50% lands on the second copy's start. */
+@keyframes shop-preview-belt {
+  to { transform: translateX(-50%); }
+}
+
+/* Without motion: a plain row you can scroll. Only the first lap is needed. */
+@media (prefers-reduced-motion: reduce) {
+  .shop-preview__belt { overflow-x: auto; mask: none; }
+  .shop-preview__lap[aria-hidden] { display: none; }
+  .shop-preview__lap { padding-left: var(--gutter); }
+}
+
+.shop-preview__card {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  flex: none;
+  width: var(--card-width);
+  overflow: hidden;
+  border: var(--border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: 4px 4px 0 var(--color-ink);
+  transition: transform var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out);
+}
+
+/* Alternate cards sit at a slight tilt, like things laid out on a table. */
+.shop-preview__card:nth-child(odd) { rotate: -1.2deg; }
+.shop-preview__card:nth-child(even) { rotate: 1deg; }
+
+.shop-preview__card:hover {
+  transform: translate(-2px, -2px);
+  rotate: 0deg;
+  box-shadow: 6px 6px 0 var(--color-ink);
+}
+
+.shop-preview__picture {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  border-bottom: var(--border);
+  background:
+    linear-gradient(to right, rgb(17 17 17 / 0.07) 1px, transparent 1px) 50% 50% / 1.25rem 1.25rem,
+    linear-gradient(to bottom, rgb(17 17 17 / 0.07) 1px, transparent 1px) 50% 50% / 1.25rem 1.25rem,
+    var(--color-paper);
+}
+
+.shop-preview__image {
+  width: 100%;
+  height: 100%;
+  padding: var(--space-4);
+  object-fit: contain;
+}
+
+.shop-preview__placeholder { width: 35%; height: 35%; opacity: 0.15; }
+
+.shop-preview__name {
+  margin: 0;
+  padding: var(--space-3) var(--space-4) 0;
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-style: italic;
+  line-height: 1.1;
+  -webkit-text-stroke: var(--display-stroke) currentColor;
+  overflow-wrap: anywhere;
+}
+
+.shop-preview__price {
+  padding: var(--space-2) var(--space-4) var(--space-3);
+  font-weight: 700;
+}

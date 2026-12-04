@@ -40,7 +40,7 @@ module PagesHelper
       { question: "What type of games are allowed?",
         answer: "Any game that can be played using a bot. You can even invent your own!" },
       { question: "What do I get?",
-        answer: safe_join([ "You can choose anything from the ", link_to("shop", shop_url), " and we'll ship it!" ]) },
+        answer: safe_join([ "You can choose anything from the shop and we'll ship it!" ]) },
       { question: "Where do I get help?",
         answer: safe_join([ "Ask in the ", link_to("Hack Club Slack", HACK_CLUB_SLACK_URL, target: "_blank", rel: "noopener"),
                             ". Someone there has hit your error before." ]) }
