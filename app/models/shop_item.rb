@@ -8,6 +8,8 @@ class ShopItem < ApplicationRecord
   DESCRIPTION_MAX_LENGTH = 1_000
   MAX_PRICE = 100_000
 
+  has_many :orders, dependent: :nullify # they keep the name and price they were made with
+
   has_one_attached :image do |attachable|
     # Resized to fit, never cropped, like project covers.
     attachable.variant :card, resize_to_limit: [ 640, 640 ], format: :webp

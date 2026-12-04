@@ -182,6 +182,33 @@
 .flag--yes { background: #c9f2d0; }
 .flag--no  { background: var(--color-surface-hover); }
 
+/* An order's status. */
+.flag--pending   { background: #ffeeb0; }
+.flag--approved  { background: #c9f2d0; }
+.flag--rejected  { background: #ffd6dc; }
+.flag--cancelled { background: var(--color-surface-hover); }
+
+.admin-orders__filters { margin-block: var(--space-5); }
+
+.admin-orders__by {
+  display: block;
+  margin-top: var(--space-1);
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+}
+
+.admin-orders__actions { white-space: nowrap; }
+.admin-orders__actions > * { display: inline-block; vertical-align: middle; }
+.admin-orders__actions > * + * { margin-left: var(--space-3); }
+
+.admin-orders__reject summary { cursor: pointer; }
+.admin-orders__reject-form {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 15rem;
+  margin-top: var(--space-2);
+}
+
 /* Sections and links on detail pages ------------------------------------- */
 
 .admin-subtitle {

@@ -1,0 +1,76 @@
+<% content_for :title, "Orders · Admin · Rival" %>
+
+<nav class="admin-crumbs" aria-label="Breadcrumb">
+  <%= link_to "Admin", admin_root_path %> <span aria-hidden="true">/</span> <span aria-current="page">Orders</span>
+</nav>
+<h1 class="dashboard__title">Orders.</h1>
+<p class="admin-muted">
+  <%= pluralize(@counts.fetch("pending", 0), "order") %> waiting for review. Rejecting gives the buyer their pawns back.
+</p>
+
+<nav class="shop-filters admin-orders__filters" aria-label="Filter by status">
+  <% (Order::STATUSES + %w[ all ]).each do |status| %>
+    <%= link_to admin_orders_path(status: status), class: "shop-filter", aria: { current: (@status == status ? "page" : nil) } do %>
+      <%= status.humanize %>
+      <span class="shop-filter__count"><%= status == "all" ? @counts.values.sum : @counts.fetch(status, 0) %></span>
+    <% end %>
+  <% end %>
+</nav>
+
+<div class="admin-card">
+  <% if @orders.any? %>
+    <div class="admin-table__scroll">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th scope="col">Item</th>
+            <th scope="col">Buyer</th>
+            <th scope="col">Price</th>
+            <th scope="col">Ordered</th>
+            <th scope="col">Status</th>
+            <th scope="col"><span class="sr-only">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @orders.each do |order| %>
+            <tr>
+              <td><%= order.item_name %></td>
+              <td><%= link_to order.user.name, admin_user_path(order.user), class: "admin-table__link admin-table__link--quiet" %></td>
+              <td><%= pawn_amount order.price %></td>
+              <td><%= time_tag order.created_at, order.created_at.to_fs(:short) %></td>
+              <td>
+                <span class="flag flag--<%= order.status %>"><%= order_status_label(order) %></span>
+                <% if order.reviewer %>
+                  <span class="admin-orders__by">by <%= order.reviewer.name %></span>
+                <% end %>
+                <% if order.note %>
+                  <span class="admin-orders__by">“<%= order.note %>”</span>
+                <% end %>
+              </td>
+              <td class="admin-orders__actions">
+                <% if order.pending? %>
+                  <%= button_to "Approve", approve_admin_order_path(order), method: :patch, class: "btn btn--primary btn--sm",
+                        form_class: "contents" %>
+                  <details class="admin-orders__reject">
+                    <summary class="admin-shop__delete">Reject</summary>
+                    <%= form_with url: reject_admin_order_path(order), method: :patch, class: "admin-orders__reject-form" do |form| %>
+                      <%= form.label :note, "Why? (they'll see this)", class: "sr-only" %>
+                      <%= form.text_field :note, id: "note-#{order.id}", maxlength: Order::NOTE_MAX_LENGTH, placeholder: "Why? (they'll see this)",
+                            class: "field__input" %>
+                      <%= form.submit "Reject and refund", class: "btn btn--danger-solid btn--sm",
+                            data: { turbo_confirm: "Reject #{order.item_name} and give #{order.price} pawns back?" } %>
+                    <% end %>
+                  </details>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <p class="admin-muted">Nothing here<%= @status == "pending" ? ". You're all caught up!" : "." %></p>
+  <% end %>
+</div>
+
+<%= render "admin/pager", path: ->(page) { admin_orders_path(status: @status, page: page) } %>

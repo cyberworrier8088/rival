@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_03_230759) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -40,6 +40,26 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_230759) do
     t.bigint "blob_id", null: false
     t.string "variation_digest", null: false
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
+  end
+
+  create_table "orders", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "shop_item_id"
+    t.bigint "reviewer_id"
+    t.string "item_name", null: false
+    t.integer "price", null: false
+    t.string "status", default: "pending", null: false
+    t.string "note"
+    t.datetime "reviewed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["reviewer_id"], name: "index_orders_on_reviewer_id"
+    t.index ["shop_item_id"], name: "index_orders_on_shop_item_id"
+    t.index ["status", "created_at"], name: "index_orders_on_status_and_created_at"
+    t.index ["user_id", "created_at"], name: "index_orders_on_user_id_and_created_at"
+    t.index ["user_id"], name: "index_orders_on_user_id"
+    t.check_constraint "price > 0", name: "orders_price_positive"
+    t.check_constraint "status::text = ANY (ARRAY['pending'::character varying, 'approved'::character varying, 'rejected'::character varying, 'cancelled'::character varying]::text[])", name: "orders_status_known"
   end
 
   create_table "pawn_transactions", force: :cascade do |t|
@@ -126,6 +146,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_230759) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "orders", "shop_items", on_delete: :nullify
+  add_foreign_key "orders", "users"
+  add_foreign_key "orders", "users", column: "reviewer_id", on_delete: :nullify
   add_foreign_key "pawn_transactions", "users"
   add_foreign_key "pawn_transactions", "users", column: "admin_id"
   add_foreign_key "projects", "users"

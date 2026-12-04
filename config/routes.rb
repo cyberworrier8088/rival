@@ -24,6 +24,9 @@ Rails.application.routes.draw do
     patch :ship, on: :member
   end
   get "shop" => "shop#index", as: :shop
+  resources :orders, only: :create do
+    patch :cancel, on: :member
+  end
   resource :onboarding, only: :update
 
   # Linking Hackatime (not a way to sign in).
@@ -41,5 +44,11 @@ Rails.application.routes.draw do
     resources :shop_items, except: :show
     resources :projects, only: %i[ index show ]
     resources :ships, only: :index
+    resources :orders, only: :index do
+      member do
+        patch :approve
+        patch :reject
+      end
+    end
   end
 end

@@ -5,7 +5,7 @@
   <h1 class="dashboard__title">Shop.</h1>
   <p class="shop__lede">
     You have <%= pawn_amount pawns, class: "shop__balance" %>.
-    You earn one for every hour you code, and everything here is free.
+    You earn one for every hour you code.
   </p>
 </header>
 
@@ -41,7 +41,11 @@
         </div>
         <div class="shop-item__foot">
           <% if short <= 0 %>
-            <span class="shop-item__status">You have enough for this!</span>
+            <%= button_to orders_path(shop_item_id: item.id), class: "btn btn--primary btn--sm shop-item__order",
+                  form_class: "shop-item__order-form",
+                  form: { data: { turbo_confirm: "Order #{item.name} for #{pluralize(item.price, "pawn")}? The pawns are taken now, and come back if it isn't approved." } } do %>
+              Order <span class="btn__icon btn__icon--nudge" aria-hidden="true">→</span>
+            <% end %>
           <% else %>
             <%= tag.progress class: "shop-item__progress", max: item.price, value: pawns,
                   aria: { label: "#{pawns} of #{item.price} pawns saved" } %>
@@ -51,10 +55,13 @@
       </li>
     <% end %>
   </ul>
-  <p class="shop__note">Ordering opens soon. Keep coding and save up!</p>
 <% else %>
   <div class="shop-empty">
     <%= pawn_icon class: "shop-empty__pawn", aria: { hidden: true } %>
     <p>The shop's still being stocked. Keep coding, and your pawns will be waiting when it opens.</p>
   </div>
+<% end %>
+
+<% if @orders.any? %>
+  <%= render "shop/orders", orders: @orders, more: @orders_more %>
 <% end %>

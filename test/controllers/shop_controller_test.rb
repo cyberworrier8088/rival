@@ -22,7 +22,7 @@ class ShopControllerTest < ActionDispatch::IntegrationTest
     assert_select ".shop-item", count: 2
     assert_select ".shop-item:first-child .shop-item__name", text: "Domain grant"
     assert_select ".shop-item--affordable", count: 1 do
-      assert_select ".shop-item__status", text: "You have enough for this!"
+      assert_select "form[action='#{orders_path(shop_item_id: @grant.id)}'] button", text: /Order/
     end
     assert_select ".shop-item:not(.shop-item--affordable)" do
       assert_select "progress[max=40][value=10]"

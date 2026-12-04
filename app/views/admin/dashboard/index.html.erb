@@ -27,4 +27,10 @@
       <span class="admin-link__meta"><%= pluralize(@shop_item_count, "item") %> to spend pawns on</span>
     <% end %>
   </li>
+  <li>
+    <%= link_to admin_orders_path, class: "admin-link" do %>
+      <span class="admin-link__title">Orders <span class="btn__icon btn__icon--nudge" aria-hidden="true">→</span></span>
+      <span class="admin-link__meta"><%= pluralize(@pending_order_count, "order") %> waiting for review</span>
+    <% end %>
+  </li>
 </ul>

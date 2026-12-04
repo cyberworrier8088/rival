@@ -1,0 +1,34 @@
+<%# locals: (orders:, more:) -%>
+<section class="shop-orders" id="orders" aria-labelledby="orders-heading">
+  <h2 class="shop-orders__title" id="orders-heading">Your orders.</h2>
+
+  <ol class="shop-orders__list" role="list">
+    <% orders.each do |order| %>
+      <li class="shop-order shop-order--<%= order.status %>">
+        <div class="shop-order__main">
+          <p class="shop-order__name"><%= order.item_name %></p>
+          <p class="shop-order__meta">
+            <%= pawn_amount order.price %> · <%= time_tag order.created_at, order.created_at.to_date.to_fs(:long) %>
+          </p>
+          <p class="shop-order__stage"><%= order_stage_text(order) %></p>
+          <% if order.rejected? && order.note %>
+            <p class="shop-order__note">“<%= order.note %>”</p>
+          <% end %>
+        </div>
+
+        <div class="shop-order__side">
+          <span class="flag flag--<%= order.status %>"><%= order_status_label(order) %></span>
+          <% if order.pending? %>
+            <%= button_to "Cancel", cancel_order_path(order), method: :patch, class: "shop-order__cancel",
+                  form_class: "contents",
+                  form: { data: { turbo_confirm: "Cancel #{order.item_name}? You'll get #{pluralize(order.price, "pawn")} back." } } %>
+          <% end %>
+        </div>
+      </li>
+    <% end %>
+  </ol>
+
+  <% if more %>
+    <p class="shop__note">Showing your latest <%= orders.size %> orders.</p>
+  <% end %>
+</section>
