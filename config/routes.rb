@@ -36,7 +36,9 @@ Rails.application.routes.draw do
     root "dashboard#index"
     resources :users, only: %i[ index show ] do
       post :promote, on: :member
+      resources :pawn_transactions, only: :create # adding or taking away pawns
     end
+    resources :shop_items, except: :show
     resources :projects, only: %i[ index show ]
     resources :ships, only: :index
   end

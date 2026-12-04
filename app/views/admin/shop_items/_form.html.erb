@@ -1,0 +1,81 @@
+<%# locals: (item:) -%>
+<% current_image = url_for(item.image.variant(:card)) if item.persisted? && item.image.attached? && item.attachment_changes.exclude?("image") %>
+<%= form_with model: [ :admin, item ], class: "project-form admin-shop-form", data: { controller: "cover-upload" } do |f| %>
+  <% if item.errors.any? %>
+    <p class="project-form__summary" role="alert">
+      Almost! Fix the <%= "field".pluralize(item.errors.attribute_names.size) %> marked below<%= " and pick the picture again" if item.errors.exclude?(:image) && item.attachment_changes.key?("image") %>.
+    </p>
+  <% end %>
+
+  <div class="project-form__columns">
+    <div class="project-form__column">
+      <%= render "projects/field", form: f, attribute: :name, label: "Name", required: true do %>
+        <%= f.text_field :name, class: "field__input", required: true, maxlength: ShopItem::NAME_MAX_LENGTH,
+              placeholder: "Raspberry Pi 5", autocomplete: "off", **field_aria(f, :name) %>
+      <% end %>
+
+      <%= render "projects/field", form: f, attribute: :description, label: "Description", required: true do %>
+        <%= f.text_area :description, class: "field__input field__input--area", required: true, rows: 5,
+              maxlength: ShopItem::DESCRIPTION_MAX_LENGTH, placeholder: "A tiny computer to run your bot on, all day.",
+              **field_aria(f, :description) %>
+      <% end %>
+
+      <div class="admin-shop-form__pair">
+        <%= render "projects/field", form: f, attribute: :price, label: "Price in pawns", required: true do %>
+          <div class="admin-shop-form__price">
+            <%= pawn_icon %>
+            <%= f.number_field :price, class: "field__input", required: true, min: 1, max: ShopItem::MAX_PRICE, step: 1,
+                  inputmode: "numeric", placeholder: "40", **field_aria(f, :price) %>
+          </div>
+        <% end %>
+
+        <%= render "projects/field", form: f, attribute: :category, label: "Type", required: true do %>
+          <%= f.select :category, ShopItem::CATEGORIES.map { [ ShopItem.category_label(it), it ] },
+                { include_blank: "Pick one" }, class: "field__input", required: true, **field_aria(f, :category) %>
+        <% end %>
+      </div>
+
+      <label class="admin-shop-form__toggle">
+        <%= f.check_box :available %>
+        <span>
+          <strong>Show it in the shop</strong>
+          <span class="field__hint">Untick to hide it without deleting it.</span>
+        </span>
+      </label>
+    </div>
+
+    <div class="project-form__column">
+      <div class="field">
+        <span class="field__label" id="shop_item_image_label">Picture</span>
+        <label class="cover-drop admin-shop-form__drop<%= " cover-drop--filled" if current_image %>" data-cover-upload-target="drop">
+          <%= f.file_field :image,
+                accept: AcceptableImage::CONTENT_TYPES.join(","),
+                class: "cover-drop__input",
+                aria: { labelledby: "shop_item_image_label", describedby: "shop_item_image_hint shop_item_image_error" },
+                data: { cover_upload_target: "input", action: "cover-upload#preview",
+                        max_size: AcceptableImage::MAX_SIZE, types: AcceptableImage::CONTENT_TYPES.join(",") } %>
+          <%= tag.img class: "cover-drop__preview", alt: "Current picture", src: current_image, hidden: current_image.nil?,
+                data: { cover_upload_target: "preview" } %>
+          <span class="cover-drop__prompt" data-cover-upload-target="prompt" <%= "hidden" if current_image %>>
+            <span class="cover-drop__icon" aria-hidden="true">↑</span>
+            <span>Drop a picture or <u>browse</u></span>
+          </span>
+        </label>
+        <p class="field__hint" id="shop_item_image_hint">
+          Square-ish works best, on a plain background. PNG, JPEG or WEBP, up to <%= number_to_human_size(AcceptableImage::MAX_SIZE) %>.
+          <%= "Choose another to replace it." if current_image %>
+        </p>
+        <p class="field__error" id="shop_item_image_error" data-cover-upload-target="error" <%= "hidden" if item.errors[:image].none? %>>
+          <%= item.errors.full_messages_for(:image).first %>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal__actions">
+    <%= link_to "Cancel", admin_shop_items_path, class: "btn" %>
+    <%= f.button class: "btn btn--primary" do %>
+      <%= item.persisted? ? "Save item" : "Add to the shop" %> <span class="btn__icon btn__icon--nudge" aria-hidden="true">→</span>
+    <% end %>
+  </div>
+<% end %>

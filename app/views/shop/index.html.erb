@@ -1,3 +1,60 @@
 <% content_for :title, "Shop · Rival" %>
+<% pawns = current_user.pawns %>
 
-<h1 class="sr-only">Shop</h1>
+<header class="shop__head">
+  <h1 class="dashboard__title">Shop.</h1>
+  <p class="shop__lede">
+    You have <%= pawn_amount pawns, class: "shop__balance" %>.
+    You earn one for every hour you code, and everything here is free.
+  </p>
+</header>
+
+<% if @counts.any? %>
+  <nav class="shop-filters" aria-label="Filter by type">
+    <%= link_to shop_path, class: "shop-filter", aria: { current: (@category.nil? ? "page" : nil) } do %>
+      Everything <span class="shop-filter__count"><%= @counts.values.sum %></span>
+    <% end %>
+    <% ShopItem::CATEGORIES.each do |category| %>
+      <% next unless @counts[category] %>
+      <%= link_to shop_path(type: category), class: "shop-filter", aria: { current: (@category == category ? "page" : nil) } do %>
+        <%= ShopItem.category_label(category) %> <span class="shop-filter__count"><%= @counts[category] %></span>
+      <% end %>
+    <% end %>
+  </nav>
+
+  <ul class="shop-grid" role="list">
+    <% @items.each do |item| %>
+      <% short = item.price - pawns %>
+      <li class="shop-item<%= " shop-item--affordable" if short <= 0 %>">
+        <div class="shop-item__picture">
+          <% if item.image.attached? %>
+            <%= image_tag item.image.variant(:card), alt: "", loading: "lazy", decoding: "async", class: "shop-item__image" %>
+          <% else %>
+            <%= pawn_icon class: "shop-item__placeholder", aria: { hidden: true } %>
+          <% end %>
+          <span class="shop-item__type"><%= ShopItem.category_label(item.category) %></span>
+          <%= pawn_amount item.price, class: "shop-item__price" %>
+        </div>
+        <div class="shop-item__body">
+          <h2 class="shop-item__name"><%= item.name %></h2>
+          <p class="shop-item__description"><%= item.description %></p>
+        </div>
+        <div class="shop-item__foot">
+          <% if short <= 0 %>
+            <span class="shop-item__status">You have enough for this!</span>
+          <% else %>
+            <%= tag.progress class: "shop-item__progress", max: item.price, value: pawns,
+                  aria: { label: "#{pawns} of #{item.price} pawns saved" } %>
+            <span class="shop-item__short"><%= pluralize(number_with_delimiter(short), "more pawn") %> to go</span>
+          <% end %>
+        </div>
+      </li>
+    <% end %>
+  </ul>
+  <p class="shop__note">Ordering opens soon. Keep coding and save up!</p>
+<% else %>
+  <div class="shop-empty">
+    <%= pawn_icon class: "shop-empty__pawn", aria: { hidden: true } %>
+    <p>The shop's still being stocked. Keep coding, and your pawns will be waiting when it opens.</p>
+  </div>
+<% end %>

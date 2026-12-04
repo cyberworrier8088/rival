@@ -1,0 +1,12 @@
+<% content_for :title, "New item · Shop · Admin · Rival" %>
+
+<nav class="admin-crumbs" aria-label="Breadcrumb">
+  <%= link_to "Admin", admin_root_path %> <span aria-hidden="true">/</span>
+  <%= link_to "Shop", admin_shop_items_path %> <span aria-hidden="true">/</span>
+  <span aria-current="page">New</span>
+</nav>
+<h1 class="dashboard__title">New item.</h1>
+
+<div class="admin-card admin-card--tight">
+  <%= render "admin/shop_items/form", item: @item %>
+</div>

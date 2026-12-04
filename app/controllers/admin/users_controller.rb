@@ -7,6 +7,7 @@ class Admin::UsersController < Admin::BaseController
 
   def show
     @projects = @user.projects.with_attached_cover_image.order(:id)
+    @pawn_transactions = @user.pawn_transactions.includes(:admin).order(created_at: :desc, id: :desc).limit(20)
   end
 
   def promote

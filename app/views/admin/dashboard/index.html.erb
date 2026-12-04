@@ -21,4 +21,10 @@
       <span class="admin-link__meta"><%= pluralize(@pending_ship_count, "ship") %> in review</span>
     <% end %>
   </li>
+  <li>
+    <%= link_to admin_shop_items_path, class: "admin-link" do %>
+      <span class="admin-link__title">Shop <span class="btn__icon btn__icon--nudge" aria-hidden="true">→</span></span>
+      <span class="admin-link__meta"><%= pluralize(@shop_item_count, "item") %> to spend pawns on</span>
+    <% end %>
+  </li>
 </ul>

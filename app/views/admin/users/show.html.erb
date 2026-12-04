@@ -55,6 +55,69 @@
   </dl>
 </div>
 
+<h2 class="admin-subtitle" id="pawns">Pawns</h2>
+<div class="admin-card admin-card--tight admin-pawns">
+  <div class="admin-pawns__balance">
+    <%= pawn_amount @user.pawns, class: "admin-pawns__count" %>
+    <span class="admin-muted">right now</span>
+  </div>
+
+  <%= form_with model: PawnTransaction.new, url: admin_user_pawn_transactions_path(@user), class: "admin-pawns__form" do |f| %>
+    <div class="field admin-pawns__amount">
+      <%= f.label :amount, "How many", class: "field__label" %>
+      <%= f.number_field :amount, class: "field__input", required: true, min: 1, max: PawnTransaction::MAX_ADJUSTMENT,
+            step: 1, inputmode: "numeric", placeholder: "10" %>
+    </div>
+    <div class="field admin-pawns__reason">
+      <%= f.label :reason, "Why", class: "field__label" %>
+      <%= f.text_field :reason, class: "field__input", required: true, maxlength: PawnTransaction::REASON_MAX_LENGTH,
+            placeholder: "Hours on Knight Rider", autocomplete: "off" %>
+    </div>
+    <div class="admin-pawns__buttons">
+      <button type="submit" name="direction" value="add" class="btn btn--primary">+ Add</button>
+      <button type="submit" name="direction" value="subtract" class="btn btn--danger-solid">− Take away</button>
+    </div>
+  <% end %>
+
+  <% if @pawn_transactions.any? %>
+    <div class="admin-table__scroll">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th scope="col">When</th>
+            <th scope="col">Change</th>
+            <th scope="col">After</th>
+            <th scope="col">Why</th>
+            <th scope="col">By</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @pawn_transactions.each do |transaction| %>
+            <tr>
+              <td><%= time_tag transaction.created_at, transaction.created_at.to_fs(:long) %></td>
+              <td class="admin-pawns__change admin-pawns__change--<%= transaction.amount.positive? ? "up" : "down" %>">
+                <%= transaction.amount.positive? ? "+" : "−" %><%= number_with_delimiter(transaction.amount.abs) %>
+              </td>
+              <td><%= number_with_delimiter(transaction.balance_after) %></td>
+              <td><%= transaction.reason %></td>
+              <td>
+                <% if transaction.admin %>
+                  <%= link_to transaction.admin.name || "User ##{transaction.admin_id}", admin_user_path(transaction.admin), class: "admin-table__link admin-table__link--quiet" %>
+                <% else %>
+                  <span class="admin-muted">Rival</span>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+    <p class="admin-muted admin-pawns__note">The last <%= @pawn_transactions.size %> changes.</p>
+  <% else %>
+    <p class="admin-muted">No pawns given or taken yet.</p>
+  <% end %>
+</div>
+
 <h2 class="admin-subtitle">Projects</h2>
 <div class="admin-card admin-card--tight">
   <% if @projects.any? %>

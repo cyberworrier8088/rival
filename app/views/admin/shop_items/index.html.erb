@@ -1,0 +1,54 @@
+<% content_for :title, "Shop · Admin · Rival" %>
+
+<nav class="admin-crumbs" aria-label="Breadcrumb">
+  <%= link_to "Admin", admin_root_path %> <span aria-hidden="true">/</span> <span aria-current="page">Shop</span>
+</nav>
+<div class="admin-user__head">
+  <h1 class="dashboard__title">Shop.</h1>
+  <%= link_to new_admin_shop_item_path, class: "btn btn--primary btn--sm" do %>
+    Add an item <span class="btn__icon" aria-hidden="true">+</span>
+  <% end %>
+</div>
+
+<div class="admin-card">
+  <% if @items.any? %>
+    <div class="admin-table__scroll">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th scope="col"><span class="sr-only">Picture</span></th>
+            <th scope="col">Name</th>
+            <th scope="col">Type</th>
+            <th scope="col">Price</th>
+            <th scope="col">In the shop</th>
+            <th scope="col"><span class="sr-only">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @items.each do |item| %>
+            <tr>
+              <td>
+                <% if item.image.attached? %>
+                  <%= image_tag item.image.variant(:card), alt: "", class: "admin-shop__thumb", loading: "lazy" %>
+                <% else %>
+                  <span class="admin-shop__thumb admin-shop__thumb--empty" aria-hidden="true"><%= pawn_icon %></span>
+                <% end %>
+              </td>
+              <td><%= link_to item.name, edit_admin_shop_item_path(item), class: "admin-table__link" %></td>
+              <td><%= ShopItem.category_label(item.category) %></td>
+              <td><%= pawn_amount item.price %></td>
+              <td><span class="flag flag--<%= item.available ? "yes" : "no" %>"><%= item.available ? "Showing" : "Hidden" %></span></td>
+              <td class="admin-shop__actions">
+                <%= link_to "Edit", edit_admin_shop_item_path(item), class: "admin-table__link admin-table__link--quiet" %>
+                <%= button_to "Delete", admin_shop_item_path(item), method: :delete, class: "admin-shop__delete",
+                      form_class: "contents", data: { turbo_confirm: "Delete #{item.name} from the shop for good?" } %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <p class="admin-muted">The shop's empty. <%= link_to "Add the first item", new_admin_shop_item_path, class: "admin-table__link" %>.</p>
+  <% end %>
+</div>

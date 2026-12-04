@@ -12,7 +12,13 @@
     <% end %>
   </ul>
 
-  <%= button_to logout_path, method: :delete, class: "btn btn--sm side-nav__leave", form_class: "side-nav__leave-form" do %>
-    Leave <span class="btn__icon btn__icon--nudge" aria-hidden="true">→</span>
-  <% end %>
+  <div class="side-nav__foot">
+    <div class="side-nav__pawns">
+      <%= pawn_amount current_user.pawns %>
+    </div>
+
+    <%= button_to logout_path, method: :delete, class: "btn btn--sm side-nav__leave", form_class: "side-nav__leave-form" do %>
+      Leave <span class="btn__icon btn__icon--nudge" aria-hidden="true">→</span>
+    <% end %>
+  </div>
 </nav>

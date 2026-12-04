@@ -17,6 +17,7 @@ class User < ApplicationRecord
 
   has_many :projects, dependent: :destroy
   has_many :ships, dependent: :destroy
+  has_many :pawn_transactions, dependent: :destroy
 
   # Linking Hackatime gives us their Hackatime ID and a token that can read
   # their projects and hours.

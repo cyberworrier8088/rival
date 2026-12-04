@@ -116,6 +116,34 @@
   border-radius: var(--radius-sm);
 }
 
+/* Pawns and Leave, at the bottom. */
+.side-nav__foot {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+}
+
+/* Your pawns: a little chip, like a counter on a game board. */
+.side-nav__pawns {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: var(--space-2) var(--space-2) var(--space-1);
+  border: var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--color-paper);
+  text-decoration: none;
+  transition: transform var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.side-nav__pawns .pawn-amount {
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+.side-nav__pawns .pawn-icon { width: 1.5rem; height: 1.5rem; }
+
 /* Phones: the nav becomes a bar across the top. -------------------------- */
 
 @media (max-width: 640px) {
@@ -130,7 +158,9 @@
     --dots-offset: 9px;
 
     flex-direction: row;
+    flex-wrap: wrap;
     align-items: center;
+    row-gap: var(--space-2);
     width: auto;
     height: auto;
     min-height: 0;
@@ -140,10 +170,15 @@
 
   .side-nav__list {
     grid-auto-flow: column;
-    gap: var(--space-4);
+    gap: var(--space-3);
   }
 
   .side-nav__link { font-size: var(--text-xs); gap: var(--space-1); }
+
+  .side-nav__foot { flex: none; grid-auto-flow: column; align-items: center; gap: var(--space-2); margin-left: auto; }
+  .side-nav__pawns { display: flex; align-items: center; padding: var(--space-1) var(--space-2); }
+  .side-nav__pawns .pawn-amount { flex-direction: row; gap: var(--space-1); }
+  .side-nav__pawns .pawn-icon { width: 1.4rem; height: 1.4rem; }
   .side-nav__icon { width: 1.75rem; height: 1.75rem; }
 
   .dashboard__main { padding-top: var(--space-6); }

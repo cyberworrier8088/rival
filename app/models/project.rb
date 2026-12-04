@@ -1,6 +1,8 @@
 class Project < ApplicationRecord
-  COVER_CONTENT_TYPES = %w[ image/png image/jpeg image/webp ].freeze
-  COVER_MAX_SIZE = 10.megabytes
+  include AcceptableImage
+
+  COVER_CONTENT_TYPES = AcceptableImage::CONTENT_TYPES
+  COVER_MAX_SIZE = AcceptableImage::MAX_SIZE
   NAME_MAX_LENGTH = 80
   DESCRIPTION_MAX_LENGTH = 2_000
   HACKATIME_PROJECTS_MAX = 20
@@ -31,7 +33,7 @@ class Project < ApplicationRecord
   validates :repo_url, presence: true
   validate :repo_url_is_a_public_github_repo, if: -> { repo_url.present? && will_save_change_to_repo_url? }
   validate :demo_url_is_a_web_address, if: -> { demo_url.present? }
-  validate :cover_image_is_an_acceptable_image, if: -> { cover_image.attached? }
+  validates_image :cover_image
   validates :hackatime_projects, length: { maximum: HACKATIME_PROJECTS_MAX, message: "can be at most %{count}" }
   validate :hackatime_projects_are_theirs_to_pick, if: -> { will_save_change_to_hackatime_projects? }
 
@@ -100,29 +102,5 @@ class Project < ApplicationRecord
     errors.add(:demo_url, "must be a web address, like https://your-bot.example.com") unless valid
   rescue URI::InvalidURIError
     errors.add(:demo_url, "must be a web address, like https://your-bot.example.com")
-  end
-
-  # The type comes from the file's own bytes, never its name or the type the
-  # browser claimed, so renaming a file to .png doesn't get it through.
-  def cover_image_is_an_acceptable_image
-    if (sniffed = sniffed_cover_content_type)
-      cover_image.blob.content_type = sniffed
-    end
-
-    unless cover_image.blob.content_type.in?(COVER_CONTENT_TYPES)
-      errors.add(:cover_image, "must be a PNG, JPEG or WEBP image")
-    end
-    if cover_image.blob.byte_size > COVER_MAX_SIZE
-      errors.add(:cover_image, "must be #{ActiveSupport::NumberHelper.number_to_human_size(COVER_MAX_SIZE)} or smaller")
-    end
-  end
-
-  # For a newly uploaded file: its type judged by magic bytes alone.
-  def sniffed_cover_content_type
-    attachable = attachment_changes["cover_image"]&.attachable
-    io = attachable.is_a?(Hash) ? attachable[:io] : attachable.try(:to_io)
-    return unless io
-
-    Marcel::MimeType.for(io).tap { io.rewind }
   end
 end

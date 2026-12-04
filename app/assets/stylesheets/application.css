@@ -242,3 +242,18 @@ main:focus { outline: none; }
 
 .btn:hover .btn__icon { transform: translate(1px, -1px); }
 .btn:hover .btn__icon--nudge { transform: translateX(3px); }
+
+/* Pawns, the shop's currency (PawnsHelper). */
+.pawn-amount {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.pawn-icon {
+  width: 1.25em;
+  height: 1.25em;
+  flex: none;
+}
