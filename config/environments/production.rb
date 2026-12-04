@@ -21,8 +21,9 @@ Rails.application.configure do
   # Enable serving of images, stylesheets, and JavaScripts from an asset server.
   # config.asset_host = "http://assets.example.com"
 
-  # Store uploaded files on the local file system (see config/storage.yml for options).
-  config.active_storage.service = :local
+  # Uploads go to Cloudflare R2 once its bucket is set (see config/storage.yml).
+  # Without it, the container's own disk, which a redeploy wipes.
+  config.active_storage.service = ENV["R2_BUCKET"].present? ? :cloudflare : :local
 
   # Assume all access to the app is happening through a SSL-terminating reverse proxy.
   config.assume_ssl = true
