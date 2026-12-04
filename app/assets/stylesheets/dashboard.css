@@ -72,7 +72,7 @@
 
 .side-nav__list {
   display: grid;
-  gap: var(--space-5);
+  gap: var(--space-2);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -81,54 +81,60 @@
 .side-nav__link {
   display: grid;
   justify-items: center;
-  gap: var(--space-2);
-  padding-block: var(--space-1);
-  font-size: var(--text-sm);
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-1);
+  border: var(--border-width) solid transparent;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-xs);
   text-decoration: none;
-  text-underline-offset: 5px;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+}
+
+.side-nav__link:hover { background: var(--color-surface-hover); }
+
+/* Where you are: a raised tile, like the cards on the page. */
+.side-nav__link[aria-current="page"] {
+  border-color: var(--color-ink);
+  background: var(--color-paper);
+  box-shadow: 3px 3px 0 var(--color-ink);
+  font-weight: 700;
+  transform: translate(-1px, -1px);
 }
 
 .side-nav__icon {
-  width: 2.25rem;
-  height: 2.25rem;
+  width: 2rem;
+  height: 2rem;
   object-fit: contain;
   transition: transform var(--duration-fast) var(--ease-out);
 }
 
 .side-nav__link:hover .side-nav__icon { transform: translateY(-2px) rotate(-4deg); }
 
-.side-nav__link:hover .side-nav__label,
-.side-nav__link[aria-current="page"] .side-nav__label {
-  text-decoration-line: underline;
-}
-
-.side-nav__link[aria-current="page"] .side-nav__label { font-weight: 700; }
-
-.side-nav__leave-form {
-  display: flex;
-  justify-content: center;
-  margin: 0;
-}
+.side-nav__leave-form { display: flex; margin: 0; }
 
 .side-nav__leave {
+  flex: 1;
   min-height: 34px;
   padding-inline: var(--space-2);
   border-radius: var(--radius-sm);
 }
 
-/* Pawns and Leave, at the bottom. */
+/* Pawns and Leave, at the bottom, set apart by a dashed rule. */
 .side-nav__foot {
   display: grid;
-  justify-items: center;
-  gap: var(--space-4);
+  gap: var(--space-2);
+  padding-top: var(--space-4);
+  border-top: var(--border-width) dashed var(--color-rule);
 }
 
-/* Your pawns: a little chip, like a counter on a game board. */
+/* Your pawns: a counter chip, like a piece's tally on a game board. */
 .side-nav__pawns {
-  display: grid;
-  justify-items: center;
-  gap: 2px;
-  padding: var(--space-2) var(--space-2) var(--space-1);
+  display: flex;
+  justify-content: center;
+  padding: var(--space-1) var(--space-2);
   border: var(--border);
   border-radius: var(--radius-sm);
   background: var(--color-paper);
@@ -136,13 +142,15 @@
   transition: transform var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out);
 }
 
+.side-nav__pawns:hover { transform: translate(-2px, -2px); box-shadow: 3px 3px 0 var(--color-ink); }
+
 .side-nav__pawns .pawn-amount {
   gap: var(--space-1);
   font-size: var(--text-sm);
   font-weight: 700;
 }
 
-.side-nav__pawns .pawn-icon { width: 1.5rem; height: 1.5rem; }
+.side-nav__pawns .pawn-icon { width: 1.25rem; height: 1.25rem; }
 
 /* Phones: the nav becomes a bar across the top. -------------------------- */
 
@@ -168,18 +176,18 @@
     padding: var(--space-2) var(--space-3);
   }
 
-  .side-nav__list {
-    grid-auto-flow: column;
-    gap: var(--space-3);
-  }
-
-  .side-nav__link { font-size: var(--text-xs); gap: var(--space-1); }
-
-  .side-nav__foot { flex: none; grid-auto-flow: column; align-items: center; gap: var(--space-2); margin-left: auto; }
-  .side-nav__pawns { display: flex; align-items: center; padding: var(--space-1) var(--space-2); }
-  .side-nav__pawns .pawn-amount { flex-direction: row; gap: var(--space-1); }
-  .side-nav__pawns .pawn-icon { width: 1.4rem; height: 1.4rem; }
+  .side-nav__list { grid-auto-flow: column; gap: var(--space-1); }
+  .side-nav__link { padding: var(--space-1) var(--space-2); }
   .side-nav__icon { width: 1.75rem; height: 1.75rem; }
+
+  .side-nav__foot {
+    flex: none;
+    grid-auto-flow: column;
+    align-items: center;
+    margin-left: auto;
+    padding-top: 0;
+    border-top: 0;
+  }
 
   .dashboard__main { padding-top: var(--space-6); }
 }

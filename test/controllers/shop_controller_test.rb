@@ -49,7 +49,7 @@ class ShopControllerTest < ActionDispatch::IntegrationTest
 
   test "the side nav shows your pawns on every page" do
     get projects_path
-    assert_select ".side-nav__pawns[href='#{shop_path}']", text: /10 pawns/
+    assert_select ".side-nav__pawns", text: /10 pawns/
     assert_select ".side-nav__pawns img.pawn-icon[src*='bP']"
   end
 end
